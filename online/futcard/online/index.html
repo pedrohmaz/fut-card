@@ -1,0 +1,1083 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Futebol de Cartas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap">
+<style>
+/* vertical pitch beside prompt, hand and log */
+:root{--bg:#eef1ea;--fg:#17231c;--panel:#fff;--line:#c6cfc4;--mut:#586459;--grass:#2f7d4a;--grass2:#2a7143;--chalk:#e9f5ea;--you:#ffd23f;--youfg:#1d1a05;--cpu:#243b8f;--cpufg:#fff;--gold:#b7791f;--mark:#fff27a;--bad:#c92a2a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101713;--fg:#e8efe8;--panel:#18221c;--line:#324137;--mut:#9fada2;--grass:#245f39;--grass2:#205533;--cpu:#4562c9;--gold:#e0a84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101713;--fg:#e8efe8;--panel:#18221c;--line:#324137;--mut:#9fada2;--grass:#245f39;--grass2:#205533;--cpu:#4562c9;--gold:#e0a84a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 Barlow,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,#score,.card b,.pick b,.goal{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+h1{margin:0;font-size:30px;text-transform:uppercase}h2{font-size:20px;margin:16px 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--panel);border:1px solid var(--line);padding:7px 14px;border-radius:6px}.btn.primary{background:var(--fg);color:var(--bg)}.btn:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;margin-top:12px}.grid>*{min-width:0}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}#field .sq{min-height:84px}#prompt{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5}.grid>div:last-child{display:flex;flex-direction:column}#prompt{order:-1;top:env(safe-area-inset-top,0px);bottom:auto}}
+#score{display:flex;justify-content:center;gap:14px;align-items:center;font-size:22px}#score strong{font-size:36px}
+#score span{padding:0 10px;border-radius:4px}.you{background:var(--you);color:var(--youfg)}.cpu{background:var(--cpu);color:var(--cpufg)}
+#meta{color:var(--mut);font-size:13px;text-align:center;margin:4px 0 8px}
+#field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--chalk);border:3px solid var(--chalk)}
+.sq{position:relative;background:var(--grass);min-height:104px;padding:16px 4px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;color:#fff}
+.sq.alt{background:var(--grass2)}.sq.area{box-shadow:inset 0 0 0 2px #ffffffaa}
+.pitch{position:absolute;inset:0;pointer-events:none;z-index:1}.pitch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.pitch.flip svg{transform:scaleY(-1)}.pitch rect,.pitch path{fill:none;stroke:#ffffffcc;stroke-width:1.5;vector-effect:non-scaling-stroke}.pitch .spot{position:absolute;left:50%;top:62%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}.pitch.flip .spot{top:auto;bottom:62%;margin:0 0 -3px -3px}
+.sq.mark{box-shadow:inset 0 0 0 4px var(--mark);cursor:pointer}
+.zone{position:absolute;top:1px;left:4px;font-size:10px;opacity:.85;white-space:nowrap;z-index:1}.areal{left:4px}
+.pl{position:relative;border-radius:5px;padding:2px 6px;line-height:1.15}.pl small{display:block;font-size:10px}.pl.t0{background:var(--you);color:var(--youfg)}.pl.t1{background:var(--cpu);color:var(--cpufg)}
+.pl.has{outline:2px solid #fff}.pl.actor{outline:3px dashed var(--mark)}
+.pl u{position:absolute;right:2px;top:2px;text-decoration:none;background:#ffe600;color:#000;font-size:10px;padding:0 3px;border:1px solid #000}.pl u.red{background:#c92a2a;color:#fff}
+.ball{z-index:3;position:absolute;right:3px;bottom:2px;font-size:18px;border-radius:50%;padding:0 2px}.ball.b0{background:var(--you)}.ball.b1{background:var(--cpu)}
+#prompt{background:var(--panel);border:2px solid var(--fg);border-radius:8px;padding:10px 12px;min-height:84px}#prompt p{margin:0 0 8px}.row{display:flex;gap:8px;flex-wrap:wrap}.goal{font-size:30px;color:var(--gold)}
+#hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:10px}
+.card{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--grass);border-radius:8px;padding:7px;min-height:118px}
+.card b{font-size:17px;line-height:1.05}.card span{font-size:12px;line-height:1.2}.card em{display:block;font-style:normal;color:var(--mut);font-size:11px}
+.card.premium{border-top-color:var(--gold)}.card.unique{border:2px solid var(--gold);background:linear-gradient(160deg,var(--panel),rgba(212,170,40,.18))}.card i{font-size:11px;color:var(--gold);margin-top:auto}
+.card.dim{opacity:.42}
+#fieldwrap{position:relative;min-width:0}#ann{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.42);cursor:pointer;padding:8px}
+.annhint{margin-top:8px;font-size:12px;opacity:.65;text-align:center}
+#ann{cursor:pointer}
+.annbox{background:var(--panel);color:var(--fg);border:3px solid var(--fg);border-radius:12px;padding:12px 16px;max-width:96%;box-shadow:0 8px 24px #0006;animation:annin .18s ease-out}
+@keyframes annin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.annl{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.35}.annl li+li{margin-top:3px}.annl li.big{font:800 26px 'Barlow Condensed',sans-serif;color:var(--gold);text-transform:uppercase}
+.dice{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}.dieb{text-align:center;width:150px}
+.dlab{font-size:12px;font-weight:600;margin-bottom:4px}.die{margin:0 auto;width:78px;height:78px;border-radius:16px;background:#fff;color:#111;border:4px solid #3a3a3a;display:flex;align-items:center;justify-content:center;font-size:46px;line-height:1}
+.die .x,.dleg .x{color:#d6232a;font-weight:900}.dleg{margin-top:5px;font-size:14px;letter-spacing:1px}.dleg small{display:block;font-size:11px;letter-spacing:0;color:var(--mut)}
+.dieb.rolling .die{animation:diespin .32s linear infinite}@keyframes diespin{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-6px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-6px)}100%{transform:rotate(360deg) translateY(0)}}
+.dieb.landed .die{animation:diepop .25s ease-out}@keyframes diepop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dieb.ok .die{border-color:#2f9e44;box-shadow:0 0 0 4px #2f9e4466}.dieb.bad .die{border-color:#d6232a;box-shadow:0 0 0 4px #d6232a55}
+@media(prefers-reduced-motion:reduce){.dieb.rolling .die,.annbox,.dieb.landed .die{animation:none}}.tip{position:fixed;z-index:60;max-width:310px;background:var(--panel);color:var(--fg);border:2px solid var(--fg);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.35;box-shadow:0 6px 18px #0004;pointer-events:none}.tip h4{margin:0 0 4px;font:700 17px 'Barlow Condensed',sans-serif}.tip i{font-style:normal;color:var(--gold);font-size:11px;text-transform:uppercase;margin-left:6px}.card.sel{outline:3px solid var(--gold)}
+#log{list-style:none;margin:0;padding:8px 10px;max-height:220px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}#log .turn{color:var(--mut);border-top:1px solid var(--line)}
+#pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pick{text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:10px}
+.pick b{font-size:22px}.pick em{font-style:normal;font-weight:600}.pick span{font-size:13px;color:var(--mut)}.pick i{font-size:12px}
+.pick .ucl{display:block;font-size:11px;margin-top:2px;padding-top:3px;border-top:1px dashed var(--line);color:var(--gold)}.pick .ucl b{font-size:14px}.pick.off{cursor:default}.un{font-weight:800;color:var(--gold);cursor:help;border-bottom:1px dotted var(--gold)}
+.pick.taken.t0{border-color:var(--gold);border-width:4px}.pick.taken.t1{opacity:.5;border-color:var(--cpu)}
+#rng h3{font-size:16px;margin:12px 0 4px;display:flex;gap:10px;align-items:center}#rng .note{font-size:13px;color:var(--mut);margin:6px 0}
+.tw{overflow-x:auto}#rng table{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}#rng th,#rng td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#rng th:first-child,#rng td:first-child,#rng th:nth-child(2),#rng td:nth-child(2){text-align:left}
+#rng tr.tot td{font-weight:600}#rng td.warn{color:var(--bad);font-weight:600}#rng ul{font-size:12px;color:var(--mut);margin:4px 0;padding-left:18px}
+.qs{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:6px 14px;margin:14px 0}.qs h2{margin:6px 0}.qs ul{margin:4px 0 8px;padding-left:20px}.qs li{margin-bottom:3px}
+.dn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:26px;height:26px;border-radius:13px;font:700 15px/26px sans-serif;text-align:center;z-index:0;pointer-events:none;box-shadow:0 0 0 1px #0005;opacity:.9}.sq .pl{position:relative;z-index:1}.ball.top{bottom:auto;top:2px}.dn0{background:var(--you);color:var(--youfg)}.dn1{background:var(--cpu);color:var(--cpufg)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}details li{margin-bottom:3px}#squad .t1{color:var(--mut)}
+</style>
+<div class="wrap">
+<header><h1>Futebol de Cartas</h1><div class="row"><label><input type="checkbox" id="fast"> computador rápido</label><label title="Mostra cada lance por cerca de 2 segundos sobre o campo; clique para pular"><input type="checkbox" id="lances" checked> mostrar lances</label><label title="Depois de um gol, repete as posições do início da partida sem perguntar"><input type="checkbox" id="autopos"> repetir posições sem perguntar</label><button type="button" class="btn" id="again">Nova partida</button></div></header>
+<div id="netbar" hidden style="margin:6px 0;font-size:13px;color:var(--mut)"></div>
+<section id="uniask" hidden><h2>Nova partida</h2><p><b>Computador:</b> <label><input type="radio" name="lvl" value="new" checked> Forte (novo)</label> <label><input type="radio" name="lvl" value="old"> Normal (versão anterior)</label></p><h2>Cartas únicas de jogador</h2><p>Cada jogador escolhido no draft coloca no baralho uma carta única, que só ele pode usar e que sai do jogo depois de jogada. Quer jogar esta partida com elas?</p><div class="row"><button type="button" class="btn primary" id="uni-yes">Jogar com cartas únicas</button><button type="button" class="btn" id="uni-no">Jogar sem cartas únicas</button></div>
+<h2>Jogar online contra um amigo</h2><p>Crie uma sala e mande o código ou o link. Cada um joga no seu navegador, em times separados.</p><div class="row"><button type="button" class="btn" id="net-yes">Criar sala com cartas únicas</button><button type="button" class="btn" id="net-no">Criar sala sem cartas únicas</button></div><div class="row" style="margin-top:8px"><input id="net-code" placeholder="Código da sala" maxlength="5" autocapitalize="characters" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;width:150px;text-transform:uppercase"><button type="button" class="btn primary" id="net-join">Entrar na sala</button><button type="button" class="btn" id="net-resume" hidden></button></div><p id="net-msg" role="status"></p></section>
+<section id="lobby" hidden><h2>Sala <span id="lb-code"></span></h2><p>Mande este link ao seu amigo: <input id="lb-link" readonly style="font:inherit;padding:6px 8px;width:min(420px,100%)"> <button type="button" class="btn" id="lb-copy">Copiar</button></p><p id="lb-msg">Aguardando o adversário entrar…</p><button type="button" class="btn" id="lb-cancel">Cancelar</button></section>
+<section class="qs" id="qs1"><h2>Quick Start</h2><ul><li>Ganhe a partida fazendo <b>3 gols</b>.</li><li>A <b>primeira carta</b> do turno é gratuita. As outras custam <b>uma carta extra</b> descartada.</li><li>Se passar o turno sem usar nenhuma carta, você deve <b>descartar uma</b>.</li><li>Faça gols vencendo a <b>dificuldade</b> (lugar do campo + marcação + cartas de defesa) com <b>cartas de chute</b>.</li></ul></section>
+<section id="draft" hidden><h2>Draft: escolha 5 jogadores</h2><p id="draftmsg"></p><div id="pool"></div></section>
+<section id="match" hidden>
+ <div class="grid">
+  <div><div id="score"></div><div id="meta"></div><div id="fieldwrap"><div id="field"></div><div id="ann" hidden role="status" aria-live="polite"></div></div></div>
+  <div><div id="prompt" aria-live="polite"></div><h2>Sua mão</h2><div id="hand"></div><h2>Lances</h2><ul id="log"></ul>
+  <details><summary>Habilidades em campo (seu time primeiro)</summary><ul id="squad"></ul></details></div>
+ </div>
+</section>
+<section class="qs" id="qs2" hidden><h2>Quick Start</h2><ul><li>Ganhe a partida fazendo <b>3 gols</b>.</li><li>A <b>primeira carta</b> do turno é gratuita. As outras custam <b>uma carta extra</b> descartada.</li><li>Se passar o turno sem usar nenhuma carta, você deve <b>descartar uma</b>.</li><li>Faça gols vencendo a <b>dificuldade</b> (lugar do campo + marcação + cartas de defesa) com <b>cartas de chute</b>.</li></ul></section>
+<details id="rng"><summary>Análise de aleatoriedade (rolagens de dado)</summary>
+<p class="note">Só entram sorteios reais da partida. <b>Sucesso</b> = resultado bom para quem rolou: o Carrinho saiu sem falta, a Interceptação funcionou, ou o time ficou com a bola na saída. Passes com interceptação automática não contam, nem Drible nem cartas. <b>Desvios</b> mede o quanto o resultado se afasta do esperado (acima de 2 ou abaixo de −2 já é incomum; com poucas rolagens isso é normal).</p>
+<h3>Esta partida</h3><div class="tw" id="rng-now"></div>
+<h3>Acumulado <button type="button" class="btn" id="rng-reset">Zerar acumulado</button></h3><div class="tw" id="rng-all"></div>
+<h3>Últimas rolagens</h3><ul id="rng-last"></ul>
+</details>
+<details><summary>Regras desta versão</summary><ul>
+<li>Você ataca para cima. Vence quem fizer 3 gols.</li>
+<li>Mão inicial 5. Após a reposição para 5 cartas, apenas quem reinicia a partida ou o jogo após um gol não compra 2 cartas no seu primeiro turno; o adversário compra normalmente. O limite de 7 cartas é verificado apenas no final do turno.</li>
+<li>1 ação grátis por turno; cada ação extra custa 1 carta. Reações são sempre grátis: nenhuma carta usada como reação exige descartar outra, mesmo no seu próprio turno. Perdeu a posse no seu turno, ele acaba.</li>
+<li>A bola anda com quem a conduz. Entrar no quadrante de uma bola sem dono dá a posse. Passe que cai só sobre um adversário é dele.</li>
+<li>Interceptação: só com a carta certa. Passe Longo e Cruzamento: 50% com 1 marcador (origem ou destino) e automática com 2. Passe normal: só é interceptado se houver 2 marcadores no trajeto (automática); com 1 não há interceptação. Passe normal ou Passe Seguro não pode ser feito se houver 3 adversários no trajeto (origem, meio e destino, no caso do Maestro). Passe Longo e Cruzamento só têm marcadores na origem e no destino: a bola passa por cima do meio. O Lançador reduz a chance para 33% com 1 marcador e 50% com 2.</li>
+<li>Passe Longo: alcance de 2 a 3 quadrantes contando ortogonalmente (não precisa ser em linha reta, então a diagonal entra naturalmente; 1 quadrante não vale). O Cruzamento tem o mesmo alcance; sua vantagem é o chute automático na área.</li>
+<li>Movimento livre: uma vez por turno, a qualquer momento, um jogador sem a bola anda 1 quadrante. Não é ação, não permite reação e pode pegar bola solta. Ao entrar no quadrante de um companheiro, troca de posição com ele. Em movimentos de 2 ou mais quadrantes feitos com a mesma carta, cada passo é resolvido separadamente: nos quadrantes intermediários, o jogador pode atravessar um companheiro sem trocar de posição ou escolher trocar com ele. Se terminar o movimento no quadrante de um companheiro, troca de posição com ele.</li>
+<li>Troca de posição: sempre que um jogador entra no quadrante de um companheiro (Mover, movimento livre, Carrinho ou Drible), os dois trocam de lugar. Um jogador sem a bola nunca troca de lugar com um companheiro que está com a bola: pode atravessar o quadrante dele no meio de um movimento, mas não terminar nele. Quem está com a bola pode trocar ou atravessar nos quadrantes do meio e troca no quadrante final. Se o portador atravessou um companheiro e é desarmado ali, o companheiro vai para o último quadrante livre que o portador percorreu.</li>
+<li>Passar o turno sem jogar nenhuma ação obriga a descartar 1 carta.</li>
+<li>Chute no terço ou na extremidade adversária. Dificuldade: 0 na área, +1 por quadrante ortogonal de distância dela; +1 com marcador. Defensor joga Defesas, atacante completa; igualar basta.</li>
+<li>Concentração: +1 de poder no chute se o jogador que chuta começou o turno com a posse de bola e não se moveu desde então (não vale no pênalti). Ser trocado de lugar por um companheiro não conta como se mover.</li>
+<li>Chute defendido: posse e bola vão para a área do defensor.</li>
+<li>Fazer Falta e Chegada Dura exigem um jogador seu no quadrante de quem age, e anulam a ação. A Chegada Dura não gera falta, não rouba a bola, não cancela cartas de habilidade única e não vale contra ações de um jogador que está na área. Fazer Falta não pode ser usada contra um Desarme.</li>
+<li>O primeiro amarelo deixa o jogador pendurado. Todo amarelo seguinte é vermelho (o Caneleiro Malandro só leva vermelho no 3º amarelo). Falta na própria área sempre dá amarelo, mesmo com Carrinho Leal, além do pênalti.</li>
+<li>Pênalti: falta na própria área (sempre, além do cartão) ou qualquer cartão vermelho dá pênalti ao adversário. Quem ganhou escolhe quem bate, e o batedor vai para o centro da área. O chute tem dificuldade 0, sem contar marcador, e o chute-base é grátis, com poder 0: sem Defesa do adversário é gol, e uma Defesa já obriga o atacante a completar com cartas de Chutar. O defensor joga Defesas, o atacante completa, e igualar basta. O bônus do Artilheiro não vale no pênalti. Defendido, a bola fica com o defensor na área dele. O Carrinho Leal evita o cartão fora da área, mas na área o amarelo e o pênalti continuam. Quem leva vermelho continua em campo, pendurado.</li>
+<li>Falta dá a bola a quem a sofreu. Falta feita no seu próprio turno (Carrinho) encerra o turno, mesmo sem cartão. Falta do adversário não encerra o seu.</li>
+<li>Desarme e Desarme Seguro também podem ser usados como ação no turno da equipe que não tem a posse, desde que um jogador seu esteja no mesmo quadrante do adversário com a bola. O adversário pode responder com Drible, exceto contra Desarme Seguro. Se o Drible for usado em resposta a um Desarme realizado no turno adversário, o jogador mantém a posse, move-se um quadrante e assume imediatamente o próximo turno. Desarme comum não gera falta. O Desarme não tem chance de falhar: só o Drible ou uma habilidade específica o impedem. O Ladrão de Bola pode usar Carrinho e Carrinho Leal como Desarme básico (não o contrário).</li>
+<li>Driblar o Goleiro serve como Drible comum. Como ação, é gol se quem tem a bola está na área adversária sem nenhum adversário ali.</li>
+<li>Cartas únicas: cada arquétipo escolhido põe 1 carta única no baralho (30 cartas). Só o jogador do arquétipo pode usá-la; ela funciona como qualquer carta (usa a ação, pode ser descartada como custo), mas é removida do jogo depois de jogada. Se a carta copia uma ação comum, nada muda além do que o texto diz. Quando o texto de uma carta única contraria uma regra (por exemplo, a Tática e Reflexos intercepta até passes que não podem ser interceptados), o texto da carta vale; só uma carta que a cite pode anulá-la.</li>
+<li>Após gol: times reposicionados, mãos completadas até 5, posse de quem sofreu o gol.</li>
+</ul></details>
+</div>
+<script>
+const CARDS={
+mv:{n:'Mover / Drible',a:'Mover',r:'Drible',move:1,drib:1,d:"<b>Ação (Mover):</b> um jogador seu anda 1 quadrante na ortogonal. Se entrar no quadrante de um companheiro sem a bola, os dois trocam de posição; se chegar à bola solta, fica com a posse. Quem sai com a bola de um quadrante com adversário pode sofrer Desarme.<br><b>Reação (Drible):</b> quando o adversário joga Desarme contra quem tem a bola, você joga o Drible antes da rolagem do Desarme: mantém a posse e anda 1 quadrante. Se o Desarme foi usado como ação no turno dele, o turno passa a ser seu."},
+pa:{n:'Passar / Desarme',a:'Passar',r:'Desarme',pass:'short',tackle:1,ta:1,d:"<b>Ação (Passar):</b> passe curto para um quadrante vizinho, inclusive na diagonal. Só pode ser interceptado se houver 2 marcadores no trajeto, e não pode ser feito com 3.<br><b>Reação (Desarme):</b> contra quem tem a bola no seu quadrante, ou que sai com ela dele. O Desarme sempre rouba a bola, a menos que o dono dela responda com Drible (ou use uma habilidade específica). Não gera falta. Também pode ser jogado como ação no turno de quem não tem a posse, com um jogador seu no quadrante de quem está com a bola."},
+ch:{n:'Chutar / Defesa',a:'Chutar',r:'Defesa',shot:1,def:1,d:"<b>Ação (Chutar):</b> chute de poder 1 de quem tem a bola no terço ou na extremidade adversária. Dificuldade: 0 na área, +1 por quadrante ortogonal de distância e +1 com marcador no quadrante. +1 de poder se o jogador começou o turno com a bola e não se moveu. O defensor joga Defesas e você completa com cartas de chute; igualar basta.<br><b>Reação (Defesa):</b> soma +1 de dificuldade ao chute do adversário."},
+ca:{n:'Carrinho / Falta',a:'Carrinho',r:'Fazer Falta',slide:1,foul:1,d:"<b>Ação (Carrinho):</b> um jogador seu em quadrante vizinho ao da bola do adversário entra nele. 50% de falta (33% com Zagueiro Limpo): a falta encerra seu turno, dá cartão e a bola vai ao adversário. Sem falta, você fica com a posse. Falta na própria área: amarelo e pênalti.<br><b>Reação (Fazer Falta):</b> cancela a ação de um adversário que está no mesmo quadrante que um jogador seu. Quem sofreu a falta fica com a bola e seu jogador leva cartão. Não vale contra Desarme."},
+pl:{n:'Passe Longo / Intercep.',a:'Passe Longo',r:'Interceptação',pass:'long',inter:1,d:"<b>Ação (Passe Longo):</b> passe de 2 a 3 quadrantes contando ortogonalmente (a diagonal vale 2; 1 quadrante não vale). A bola voa por cima do meio: só contam os marcadores na origem e no destino.<br><b>Reação (Interceptação):</b> contra um passe com marcador seu no trajeto: passe longo, 50% com 1 marcador e automática com 2; passe curto, só com 2 marcadores."},
+m2:{n:'Mover 2',a:'Move 2 quadrantes',move:2,p:1,d:"<b>Ação:</b> um jogador seu anda até 2 quadrantes (3 se for Velocista sem a bola). Nos quadrantes do meio do caminho pode atravessar um companheiro com ou sem troca de posição; no quadrante final, troca. Quem leva a bola pode sofrer Desarme ao sair do quadrante."},
+ps:{n:'Passe Seguro',a:'Passe sem interceptação',pass:'short',safe:1,p:1,d:"<b>Ação:</b> passe curto, como o Passar, que não pode ser interceptado. Continua impossível com 3 adversários no trajeto."},
+cz:{n:'Cruzamento',a:'Passe longo; na área vale chute',pass:'long',cross:1,p:1,d:"<b>Ação:</b> passe longo (2 a 3 quadrantes, mesma regra do Passe Longo). Se a bola chega a um companheiro na área adversária, ele chuta na hora com poder 1; dificuldade e Defesas valem normalmente."},
+c2:{n:'Chute 2',a:'Chute de poder 2',shot:2,p:1,d:"<b>Ação:</b> chute de poder 2, com a mesma dificuldade e os mesmos bônus do Chutar. Pode ser jogado também para reforçar um chute já em disputa."},
+cl:{n:'Carrinho Leal',a:'Carrinho sem cartão',slide:1,fair:1,p:1,d:"<b>Ação:</b> Carrinho (50% de falta; 33% com Zagueiro Limpo) que não gera cartão fora da área. Se a falta acontece na própria área, ainda há amarelo e pênalti. A falta continua encerrando o turno."},
+ds:{n:'Desarme Seguro',a:'Desarme',r:'Desarme que não pode ser driblado',tackle:1,safe:1,ta:1,p:1,d:"<b>Ação/Reação (Desarme Seguro):</b> Desarme que não pode ser driblado. Sempre rouba a bola. Pode ser usado como ação, no turno de quem não tem a posse, com um jogador seu no quadrante de quem está com a bola. Não gera falta."},
+cd:{n:'Chegada Dura',r:'Cancela a carta do adversário, sem falta',foul:1,hard:1,p:1,d:"<b>Reação:</b> cancela a ação de um adversário que está no mesmo quadrante que um jogador seu, inclusive um Desarme. Não gera falta e não rouba a bola. Não cancela cartas de habilidade única nem ações de jogadores que estão na área."},
+d2:{n:'Defesa 2',r:'Vale duas defesas',def:2,p:1,d:"<b>Reação:</b> soma +2 de dificuldade ao chute do adversário (vale por duas Defesas)."},
+ct:{n:'Contra-Ataque',r:'Intercepta; depois, um passe extra OU um movimento extra (sem cancelamento)',inter:1,counter:1,p:1,d:"<b>Reação:</b> intercepta um passe como a Interceptação. Se der certo, quem interceptou faz um passe curto extra OU um movimento extra de 1 quadrante. Esses efeitos não podem ser cancelados."},
+dg:{n:'Driblar o Goleiro',a:'Gol se livre na área',r:'Drible',drib:1,gk:1,p:1,d:"<b>Reação (Drible):</b> funciona como um Drible comum.<br><b>Ação:</b> se quem tem a bola está na área adversária e não há adversário nesse quadrante, é gol."},
+u_art:{u:'art',p:1,n:'Finta final',a:'Chute 2; ignora a marcação',d:"<b>Carta única do Artilheiro.</b><br><b>Ação:</b> o Artilheiro, com a bola, chuta com poder 2. A dificuldade ignora o bônus por marcação (inclusive o +1 da Muralha). Concentração e o bônus de Artilheiro valem. Defesas valem normalmente; só Fazer Falta ou Jogada Suja podem anulá-la (a Chegada Dura não)."},
+u_cab:{u:'cab',p:1,n:'Peixinho',r:'Depois de qualquer passe para ele na área: Chute 2',pei:1,d:"<b>Carta única do Cabeceador.</b><br><b>Reação:</b> depois de qualquer passe (curto, longo, seguro, Cruzamento ou passe de outra carta) que chegue ao Cabeceador na área adversária, ele chuta com poder 2. No Cruzamento, ele abre mão do chute automático de poder 1. A marcação continua somando +1 de dificuldade."},
+u_lon:{u:'lon',p:1,n:'Balaço do meio-campo',a:'Chute dif. 2 (3 se marcado), do meio-campo',d:"<b>Carta única do Chutador de Longe.</b><br><b>Ação:</b> só com a bola em um quadrante do meio-campo. Chute de poder 1 contra dificuldade 2 (3 se houver marcador no quadrante). Não é possível usar o bônus de Concentração."},
+u_vel:{u:'vel',p:1,n:'Arranque',a:'Mova 2 (3 sem a bola); com a bola não pode ser desarmado',d:"<b>Carta única do Velocista.</b><br><b>Ação:</b> o Velocista anda até 2 quadrantes (3 sem a bola, pela habilidade). Com a bola, não pode ser desarmado nesse movimento (vence o Ladrão de Bola). Fazer Falta ainda pode anulá-la."},
+u_dri:{u:'dri',p:1,n:'Pintura',a:'Mova 1 sem desarme; depois chute de poder 1',d:"<b>Carta única do Driblador.</b><br><b>Ação:</b> o Driblador, com a bola, anda 1 quadrante sem poder ser desarmado. Depois, se estiver onde pode chutar, pode chutar com poder 1 (sem Concentração). Fazer Falta e Jogada Suja ainda podem anulá-la."},
+u_lan:{u:'lan',p:1,n:'Lançamento certeiro',a:'Cruzamento que não pode ser interceptado',pass:'long',cross:1,safe:1,d:"<b>Carta única do Lançador.</b><br><b>Ação:</b> Cruzamento (passe longo de 2 a 3 quadrantes, com chute de poder 1 se o alvo está na área) que não pode ser interceptado. Só a Tática e Reflexos do Leitor de Jogo vence isso."},
+u_mae:{u:'mae',p:1,n:'Toque de primeira',r:'Depois de receber passe: passe sem interceptação; o alvo pode chutar',toq:1,safe:1,d:"<b>Carta única do Maestro.</b><br><b>Reação:</b> depois de receber um passe de qualquer tipo, o Maestro faz um passe curto (regras do passe padrão) que não pode ser interceptado, para um companheiro. O jogador que recebe pode chutar na hora com poder 1."},
+u_lei:{u:'lei',p:1,n:'Tática e Reflexos',r:'Intercepta qualquer passe',tat:1,d:"<b>Carta única do Leitor de Jogo.</b><br><b>Reação:</b> intercepta automaticamente qualquer passe que ele poderia interceptar (marcador no trajeto ou em quadrante ao lado da origem ou do destino), mesmo um passe que normalmente não pode ser interceptado."},
+u_lad:{u:'lad',p:1,n:'De onde ele veio?',r:'Volta ao quadrante do portador e desarma (sem Drible)',ladr:1,d:"<b>Carta única do Ladrão de Bola.</b><br><b>Reação:</b> quando o adversário vai se mover com a bola, o Ladrão vai para o quadrante dele antes do movimento (um companheiro que estava lá vai para o quadrante livre mais próximo, à sua escolha) e faz um Desarme que dá certo, sem chance de Drible. O Arranque e movimentos que não permitem reação vencem. Não gera falta."},
+u_zag:{u:'zag',p:1,n:'Capitão',a:'Mova 2 jogadores sem a bola para qualquer quadrante',d:"<b>Carta única do Zagueiro Limpo.</b><br><b>Ação:</b> mova quaisquer 2 jogadores seus que não estejam com a bola (inclusive o Zagueiro) para qualquer quadrante do campo, um de cada vez. Se houver um companheiro no destino, os dois trocam de posição. Bola solta no destino fica com você."},
+u_mur:{u:'mur',p:1,n:'Impenetrável',r:'Defesa 2; a Muralha pode entrar no quadrante do chutador',def:2,imp:1,d:"<b>Carta única da Muralha.</b><br><b>Reação:</b> Defesa 2 (+2 de dificuldade ao chute). A Muralha pode se mover 1 quadrante para o quadrante do chutador: se entrar, o chute passa a ter marcador (+1, se ainda não tinha) e o +1 da habilidade da Muralha, e a dificuldade é recalculada. Um companheiro que estiver no quadrante de destino troca de posição com ela. A Muralha não precisa estar perto para usar a carta."},
+u_arm:{u:'arm',p:1,n:'Jogada ensaiada',a:'Neste turno, ações extras sem descartar',d:"<b>Carta única do Armador Versátil.</b><br><b>Ação:</b> o Armador precisa estar com a bola. Neste turno, você não paga cartas extras para fazer ações além da primeira, inclusive para jogar esta carta."},
+u_can:{u:'can',p:1,n:'Jogada Suja',r:'Cancela a carta, amarelo sem falta, e rouba a bola',suja:1,d:"<b>Carta única do Caneleiro Malandro.</b><br><b>Reação:</b> com o Caneleiro no quadrante de quem age, cancela a carta do adversário. Ele leva um cartão (sem falta e sem pênalti) e fica com a posse e com a bola."},
+u_tab:{u:'tab',p:1,n:'Toco y me Voy',a:'Passe, Mova 1 (+1 do Tabelador), devolução; sem interceptação',pass:'short',safe:1,toco:1,d:"<b>Carta única do Tabelador.</b><br><b>Ação:</b> passe curto (regras de passe padrão), depois Mova 1 (+1 da habilidade do Tabelador, total de até 2 quadrantes). O jogador que recebeu o passe pode fazer outro passe curto para o Tabelador. Nenhum dos passes pode ser interceptado (só a Tática e Reflexos)."},};
+const ABIL={
+vel:['Velocista','Sempre que anda sem a bola (Mover ou movimento livre), anda 1 quadrante a mais'],
+mae:['Maestro','Passar alcança 2 quadrantes em linha reta'],
+lan:['Lançador','Seus passes são menos interceptados: 33% com 1 marcador e 50% com 2'],
+art:['Artilheiro','+1 de poder chutando da área'],
+lon:['Chutador de Longe','+1 de poder chutando das alas do terço adversário (não do centro)'],
+dri:['Driblador','Pode usar o movimento livre mesmo com a bola'],
+lad:['Ladrão de Bola','Pode usar Carrinho e Carrinho Leal como Desarme básico (não o contrário)'],
+zag:['Zagueiro Limpo','Carrinho com só 33% de falta'],
+mur:['Muralha','+1 de dificuldade em chutes do seu quadrante'],
+lei:['Leitor de Jogo','Intercepta também de quadrante ao lado da origem ou destino'],
+cab:['Cabeceador','Recebendo um passe longo na área adversária, pode chutar de graça com poder 0'],
+arm:['Armador Versátil','Usa Passar como passe longo e Passe Longo como passe normal (só as cartas comuns)'],
+can:['Caneleiro Malandro','Faz falta descartando qualquer carta; só leva vermelho no 3º amarelo'],
+tab:['Tabelador','Depois de fazer um passe que não seja longo, pode se mover uma vez (1 quadrante)']};
+const NAMES={vel:'Nino',mae:'Aurélio',lan:'Bento',art:'Caio',lon:'Davi',dri:'Juca',lad:'Rato',zag:'Mauro',mur:'Tonhão',lei:'Elias',cab:'Zeca',arm:'Tadeu',can:'Perna',tab:'Lelê'};
+let TEAM=['Você','Computador'],ME=0;
+const sq=(r,c)=>({r,c});
+const same=(a,b)=>a.r===b.r&&a.c===b.c;
+const inb=(r,c)=>r>=0&&r<5&&c>=0&&c<3;
+const adv=(t,r)=>t===0?r:4-r;
+const sv=k=>CARDS[k].u?0:(CARDS[k].shot||0);
+const hang=p=>p.y>=(p.a==='can'?2:1);
+const ORTH=[[1,0],[-1,0],[0,1],[0,-1]], DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const ZONES=['Sua extremidade','Seu terço','Meio-campo','Terço adversário','Extrem. adversária'];
+const isArea=(t,s)=>adv(t,s.r)===4&&s.c===1;
+const sqName=s=>`${['sua extremidade','seu terço','meio','terço adv.','extremidade adv.'][ME?4-s.r:s.r]}, ${['esquerda','centro','direita'][ME?2-s.c:s.c]}`;
+class GameOver extends Error{}
+
+class Game{
+ constructor(ctrl,opt={}){this.ctrl=ctrl;this.rand=opt.rand||Math.random;this.rolls=[];this.onUpdate=opt.onUpdate||(async()=>{});
+  this.score=[0,0];this.poss=0;this.ball=sq(2,1);this.players=[];this.hand=[[],[]];this.deck=[[],[]];this.disc=[[],[]];this.logs=[];this.turn=0;this.turnNo=0;this.actions=0;this.over=false;this.restart=null;this.skipDraw=[false,false];}
+ log(m){this.logs.push(m);}
+ /* every real die roll goes through here: lowGood = success when the roll is below p; the record keeps the chance of a GOOD outcome for the roller's team */
+ roll(type,team,p,lowGood=true){const x=this.rand(),low=x<p;this.rolls.push({type,team,p:lowGood?p:1-p,good:lowGood?low:!low,x:Math.round(x*1000)/1000});return low;}
+ shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ newDeck(t){const d=[];for(const k of ['mv','pa','ch','ca','pl'])d.push(k,k,k);for(const k in CARDS)if(CARDS[k].p&&!CARDS[k].u)d.push(k);if(this.uniques!==false)for(const p of this.players)if(p.t===t)d.push('u_'+p.a);return this.shuffle(d);}
+ draw(t,n,max=7){while(n-->0&&this.hand[t].length<max){if(!this.deck[t].length){this.deck[t]=this.shuffle(this.disc[t]);this.disc[t]=[];if(!this.deck[t].length)return;}this.hand[t].push(this.deck[t].pop());}}
+ use(t,i){const k=this.hand[t].splice(i,1)[0];this.disc[t].push(k);return k;}
+ /* unique cards leave the game after being played */
+ burn(t,k){if(!CARDS[k].u)return;const j=this.disc[t].lastIndexOf(k);if(j>=0)this.disc[t].splice(j,1);}
+ at(s,t){return this.players.find(p=>p.t===t&&same(p,s));}
+ carrier(){return this.at(this.ball,this.poss);}
+ setTeams(ids){this.players=[];ids.forEach((l,t)=>l.forEach(a=>this.players.push({id:a+t,t,a,name:NAMES[a],r:0,c:0,y:0,red:false})));for(const t of [0,1]){this.deck[t]=this.newDeck(t);}}
+ async kickoff(t){
+  this.poss=t;this.ball=sq(2,1);
+  for(const x of [0,1]){const need=5-this.hand[x].length;if(need>0)this.draw(x,need,5);}this.skipDraw[t]=true;this.skipDraw[1-t]=false;
+  this.players.forEach(p=>p.off=true);
+  for(const x of [t,1-t]){
+   const pos=await this.ctrl[x].setup(this,x,x===t);
+   this.players.filter(p=>p.t===x).forEach((p,i)=>{p.r=pos[i].r;p.c=pos[i].c;p.off=false;});
+  }
+  this.log(`Bola no centro: ${TEAM[t]} com a posse.`);
+ }
+ async goal(t,why){
+  this.score[t]++;this.log(`⚽ GOL de ${TEAM[t]}${why?' ('+why+')':''}! ${this.score[0]} × ${this.score[1]}`);
+  await this.onUpdate('goal',t);
+  if(this.score[t]>=3){this.over=true;throw new GameOver();}
+  this.restart=1-t;
+ }
+ /* foul consequences: yellow (red if already hanging); a foul in the own area or any red gives the opponent a penalty */
+ async card(p,fair,noPen){
+  const area=isArea(1-p.t,p);let red=false;
+  if(fair&&!area)this.log('Carrinho Leal: sem cartão.');
+  else if(hang(p)){red=true;p.red=true;this.log(`🟥 Vermelho para ${p.name}.`);}
+  else{p.y++;this.log(p.a==='can'?`🟨 Amarelo para ${p.name} (${p.y} de 3).`:`🟨 Amarelo para ${p.name}: está pendurado.`);}
+  if(!noPen&&(area||red))await this.penalty(1-p.t,red?'cartão vermelho':'falta na área');
+ }
+ /* penalty: the team chooses the taker, who goes to the centre of the area; free base shot (power 0, no Artilheiro bonus), difficulty 0, markers ignored */
+ async penalty(t,why){
+  const area=sq(t===0?4:0,1);
+  this.log(`⚠ Pênalti para ${TEAM[t]} (${why})!`);
+  await this.onUpdate('penalty',t);
+  const mine=this.players.filter(q=>q.t===t);
+  const sel=await this.ctrl[t].pickSquare(this,t,'Pênalti: escolha quem vai bater',mine.map(q=>sq(q.r,q.c)),{kind:'taker'});
+  const q=this.at(sel,t)||mine[0];
+  this.enter(q,area);this.poss=t;this.ball=sq(area.r,area.c);
+  this.log(`${q.name} vai bater o pênalti.`);
+  await this.doShot(q,0,true);
+  if(this.restart===null)this.turnOver=true;
+ }
+ gain(t){if(this.poss!==t){this.poss=t;this.log(`${TEAM[t]} fica com a posse.`);}}
+ /* ---- legal actions ---- */
+ moveDests(p,max){
+  const out=new Map();
+  const walk=(s,path)=>{for(const[dr,dc]of ORTH){const r=s.r+dr,c=s.c+dc;if(!inb(r,c)||(r===p.r&&c===p.c))continue;const n=sq(r,c),np=[...path,n];
+    const mate=this.at(n,p.t),mateHasBall=mate&&this.poss===p.t&&mate===this.carrier();
+    if(!mateHasBall){const k=r+','+c,cost=np.slice(0,-1).filter(x=>this.at(x,1-p.t)).length*10+np.length;if(!out.has(k)||cost<out.get(k).cost)out.set(k,{to:n,path:np,cost});}
+    if(np.length<max)walk(n,np);}};
+  walk(p,[]);return [...out.values()];
+ }
+ /* short passes: impossible with 3 opponents on the route (origin, middle, target); long passes and crosses fly over the middle squares */
+ passTargets(p,kind){
+  const out=[],o=sq(p.r,p.c);
+  if(kind==='short'){
+   const ok=path=>path.filter(x=>this.at(x,1-p.t)).length<3;
+   for(const[dr,dc]of [...ORTH,...DIAG]){const n=sq(p.r+dr,p.c+dc);if(inb(n.r,n.c)){const path=[o,n];if(ok(path))out.push({to:n,path,long:false});}}
+   if(p.a==='mae')for(const[dr,dc]of ORTH){const n=sq(p.r+2*dr,p.c+2*dc);if(inb(n.r,n.c)){const path=[o,sq(p.r+dr,p.c+dc),n];if(ok(path))out.push({to:n,path,long:false});}}
+  }else{
+   for(let r=0;r<5;r++)for(let c=0;c<3;c++){const dist=Math.abs(r-p.r)+Math.abs(c-p.c);if(dist>=2&&dist<=3)out.push({to:sq(r,c),path:[o,sq(r,c)],long:true});}
+  }
+  return out;
+ }
+ canShoot(p){return adv(p.t,p.r)>=3;}
+ difficulty(p){
+  const dist=(4-adv(p.t,p.r))+(p.c!==1?1:0);const o=this.at(p,1-p.t);
+  return dist+(o?1:0)+(o&&o.a==='mur'?1:0);
+ }
+ shotInfo(p,base,so={}){const o=this.at(p,1-p.t);let dif;
+  if(so.bal)dif=2+(o?1:0);else dif=(4-adv(p.t,p.r))+(p.c!==1?1:0)+(so.ign?0:(o?1:0)+(o&&o.a==='mur'?1:0));
+  return {power:base+this.shotBonus(p,so.noConc),dif};}
+ shotBonus(p,noConc){return (!noConc&&p.hb&&!p.mv?1:0)+(((p.a==='art'&&isArea(p.t,p))||(p.a==='lon'&&adv(p.t,p.r)===3&&p.c!==1))?1:0);}
+ legal(t){
+  const out=[],mine=this.players.filter(p=>p.t===t),car=this.poss===t?this.carrier():null,opponentCarrier=this.poss!==t?this.carrier():null;
+  this.hand[t].forEach((k,i)=>{const C=CARDS[k];
+   if(C.u){out.push(...this.uLegal(i,k,C,t,mine,car));return;}
+   if(C.move)for(const p of mine){const max=(C.move===2?2:1)+(p.a==='vel'&&p!==car?1:0);for(const d of this.moveDests(p,max))out.push({i,k,type:'move',p,...d});}
+   if(C.pass&&car){for(const d of this.passTargets(car,C.pass))out.push({i,k,type:'pass',p:car,...d});
+    if(car.a==='arm'&&(k==='pa'||k==='pl'))for(const d of this.passTargets(car,k==='pa'?'long':'short'))out.push({i,k,type:'pass',p:car,...d});}
+   if(C.gk&&car&&isArea(t,car)&&!this.at(car,1-t))out.push({i,k,type:'gk',p:car,to:sq(car.r,car.c)});
+   if(C.shot&&car&&this.canShoot(car))out.push({i,k,type:'shot',p:car,to:sq(car.r,car.c)});
+   if(C.slide&&this.poss!==t&&this.at(this.ball,this.poss))for(const p of mine){
+     if(Math.abs(p.r-this.ball.r)+Math.abs(p.c-this.ball.c)===1)out.push({i,k,type:'slide',p,to:sq(this.ball.r,this.ball.c)});}
+   if(C.slide&&opponentCarrier)for(const p of mine)if(p.a==='lad'&&same(p,opponentCarrier))out.push({i,k,type:'tackle',p,to:sq(opponentCarrier.r,opponentCarrier.c)});
+   if(C.ta&&C.tackle&&opponentCarrier)for(const p of mine){
+     if(same(p,opponentCarrier))out.push({i,k,type:'tackle',p,to:sq(opponentCarrier.r,opponentCarrier.c)});
+   }
+  });
+  return out;
+ }
+ uLegal(i,k,C,t,mine,car){
+  const out=[],own=mine.find(p=>p.a===C.u);if(!own)return out;const A=o=>out.push({i,k,...o}),me=car===own;
+  if(k==='u_art'&&me&&this.canShoot(car))A({type:'shot',p:car,to:sq(car.r,car.c),base:2,so:{ign:1}});
+  if(k==='u_lon'&&me&&adv(t,car.r)===2)A({type:'shot',p:car,to:sq(car.r,car.c),base:1,so:{bal:1,noConc:1}});
+  if(k==='u_vel')for(const d of this.moveDests(own,2+(me?0:1)))A({type:'move',p:own,...d,noReact:me});
+  if(k==='u_dri'&&me)for(const d of this.moveDests(car,1))A({type:'move',p:car,...d,noReact:true});
+  if(k==='u_lan'&&me)for(const d of this.passTargets(car,'long'))A({type:'pass',p:car,...d});
+  if(k==='u_tab'&&me)for(const d of this.passTargets(car,'short'))A({type:'pass',p:car,...d});
+  if(k==='u_arm'&&me)A({type:'ensaiada',p:car,to:sq(car.r,car.c)});
+  if(k==='u_zag')for(const p of mine)if(p!==car)for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(!(r===p.r&&c===p.c)&&!(car&&car.r===r&&car.c===c))A({type:'capitao',p,to:sq(r,c)});
+  return out;
+ }
+ /* once per turn, one step, never the ball carrier; not an action, no reactions */
+ freeMoves(t){
+  if(this.freeUsed)return [];const car=this.poss===t?this.carrier():null;
+  return this.players.filter(p=>p.t===t&&(p!==car||p.a==='dri')).flatMap(p=>this.moveDests(p,1+(p.a==='vel'?1:0)).map(d=>({type:'free',p,...d})));
+ }
+ canPay(t){return this.actions===0||this.ensaiada||this.hand[t].length>=2;}
+ async react(t,prompt,filter,info){
+  const opts=this.hand[t].map((k,i)=>({k,i})).filter(o=>filter(CARDS[o.k]));
+  if(!opts.length)return null;
+  const i=await this.ctrl[t].react(this,t,prompt,opts,info);
+  if(i===null||i===undefined)return null;
+  const k=this.use(t,i);this.burn(t,k);this.log(info.kind==='support'?`${TEAM[t]} reforça o chute: ${CARDS[k].p?CARDS[k].n:CARDS[k].a}.`:`${TEAM[t]} reage: ${CARDS[k].p?CARDS[k].n:CARDS[k].r}.`);await this.onUpdate('react',t,k);return k;
+ }
+ /* cancel reaction: needs a defender in the actor's square */
+ async foulWindow(act){
+  const p=act.p,d=this.at(p,1-p.t);if(!d)return false;
+  const un=!!(CARDS[act.k]&&CARDS[act.k].u),inArea=p.c===1&&(p.r===0||p.r===4);
+  const actionName=act.type==='tackle'?'Desarme':(CARDS[act.k].p?CARDS[act.k].n:CARDS[act.k].a);
+  const flt=d.a==='can'&&act.type!=='tackle'?(C=>true):(C=>(C.foul&&(act.type!=='tackle'||C.hard)&&!(C.hard&&(un||inArea)))||(C.suja&&d.a==='can'));
+  const k=await this.react(d.t,`${p.name} vai usar ${actionName}. ${d.name} está no mesmo quadrante.`,flt,{kind:'foul',act,d});
+  if(!k)return false;
+  this.log('A jogada é anulada.');
+  if(CARDS[k].suja){this.log(`${d.name} faz a jogada suja: leva cartão, sem falta, e fica com a bola.`);await this.card(d,false,true);this.ball=sq(d.r,d.c);this.gain(d.t);return true;}
+  const hard=CARDS[k].hard&&!un&&!inArea;
+  if(!hard&&this.poss!==p.t){this.ball=sq(p.r,p.c);this.gain(p.t);this.log(`Falta em ${p.name}: a bola é dele.`);}
+  if(hard){
+   this.log(`${d.name} chega duro: a jogada é cancelada, sem falta.`);
+  }else await this.card(d);
+  return true;
+ }
+ async perform(act){
+  const p=act.p,t=p.t,C=CARDS[act.k];
+  if(act.type!=='capitao'&&act.type!=='ensaiada'&&await this.foulWindow(act))return;
+  if(act.type==='move'){await this.doMove(act);
+   if(act.k==='u_dri'&&this.restart===null&&!this.over&&this.poss===t&&same(this.ball,p)&&this.canShoot(p)){
+    const dif=this.shotInfo(p,1).dif;
+    if(await this.ctrl[t].confirm(this,t,{kind:'shoot',p,power:1,text:`${p.name} fez a Pintura. Chutar com poder 1 (dificuldade ${dif})?`,yes:'Chutar',no:'Não'})){this.log(`${p.name} chuta depois do drible!`);await this.onUpdate('step');await this.doShot(p,1);}
+   }
+  }
+  else if(act.type==='tackle')await this.doTackle(act);
+  else if(act.type==='pass'){
+   await this.doPass(act);
+   if(p.a==='tab'&&!act.long&&this.poss===t&&this.restart===null&&!this.over){const mv=this.moveDests(p,C.toco?2:1);
+    if(mv.length){const to=await this.ctrl[t].extraMove(this,t,p,mv);const o=to&&mv.find(m=>same(m.to,to));
+     if(o){this.log(`${p.name} (Tabelador) se move depois do passe.`);await this.onUpdate('step');await this.doMove({p,type:'move',noReact:true,...o});}}
+    if(C.toco&&this.poss===t&&this.restart===null){const rc=this.carrier();
+     if(rc&&rc!==p){const tg=this.passTargets(rc,'short').filter(o=>same(o.to,p));
+      if(tg.length&&await this.ctrl[t].confirm(this,t,{kind:'back',p:rc,text:`${rc.name} recebeu o passe. Devolver para ${p.name} (Toco e me Voy)?`,yes:'Devolver',no:'Não'})){this.log(`${rc.name} devolve para ${p.name}.`);await this.doPass({p:rc,k:'u_tab',type:'pass',...tg[0]});}}}}
+  }
+  else if(act.type==='ensaiada'){this.ensaiada=true;this.log(`Jogada ensaiada: ${TEAM[t]} não paga ações extras neste turno.`);}
+  else if(act.type==='capitao'){
+   this.capMove(p,act.to);await this.onUpdate('step');
+   const holds=q=>this.poss===t&&same(q,this.ball);
+   const cand=this.players.filter(q=>q.t===t&&q!==p&&!holds(q));
+   if(cand.length){
+    const sel=await this.ctrl[t].pickSquare(this,t,'Capitão: escolha o segundo jogador a reposicionar',cand.map(q=>sq(q.r,q.c)),{kind:'capP',optional:true,skip:'Mover só 1 jogador'});
+    const q=sel&&this.at(sel,t);
+    if(q&&q!==p){
+     const ds=[];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(!(r===q.r&&c===q.c)&&!(holds(this.at(sq(r,c),t)||{r:-1,c:-1})))ds.push(sq(r,c));
+     const to2=await this.ctrl[t].pickSquare(this,t,`Capitão: para onde vai ${q.name}?`,ds,{kind:'capD',p:q,optional:true,skip:'Cancelar'});
+     if(to2)this.capMove(q,to2);
+    }
+   }
+  }
+  else if(act.type==='gk')await this.goal(t,'driblou o goleiro');
+  else if(act.type==='shot')await this.doShot(p,act.base!==undefined?act.base:C.shot,false,act.so);
+  else if(act.type==='slide'){
+   this.enter(p,act.to);
+   const chance=p.a==='zag'?.33:.5;
+   if(this.roll('carrinho',p.t,chance,false)){this.log(`Carrinho de ${p.name}: falta! O turno termina.`);this.turnOver=true;await this.card(p,C.fair);}
+   else{this.log(`Carrinho limpo de ${p.name}.`);this.gain(t);}
+  }
+ }
+ capMove(q,to){this.log(`${q.name} é reposicionado pelo Capitão.`);this.enter(q,to);
+  if(same(this.ball,q)&&!this.at(q,this.poss)){this.gain(q.t);this.log(`${q.name} domina a bola solta.`);}
+ }
+ async doTackle(act){
+  const p=act.p,t=p.t,carrier=this.carrier(),C=CARDS[act.k];
+  if(!carrier||carrier.t===t||!same(p,carrier))return;
+  if(!C.safe){
+   const dests=this.dribbleDests(carrier);
+   if(dests.length){
+    const dk=await this.react(carrier.t,`${p.name} tentou desarmar ${carrier.name}.`,X=>X.drib&&(!X.u||X.u===carrier.a),{kind:'dribble',p:carrier,dests});
+    if(dk){
+     const to=await this.ctrl[carrier.t].pickSquare(this,carrier.t,'Para onde driblar?',dests,{kind:'dribble',p:carrier});
+     if(to){this.enter(carrier,to);this.ball=sq(to.r,to.c);this.log(`${carrier.name} dribla o desarme e assume o próximo turno.`);this.turnOver=true;await this.afterDribble(carrier,dk);return;}
+    }
+   }
+  }
+  this.gain(t);this.log(`${p.name} desarma ${carrier.name}.`);
+ }
+ async doMove(act){
+  const p=act.p,t=p.t;let path=act.path;const trail=[];
+  if(this.poss===t&&p===this.carrier()&&!act.noReact){
+   const lad=this.players.find(q=>q.t!==t&&q.a==='lad');
+   if(lad){const k=await this.react(lad.t,`${p.name} vai sair com a bola. ${lad.name} pode voltar ao quadrante dele para desarmar.`,K=>K.ladr,{kind:'ladrao',p});
+    if(k){const X=sq(p.r,p.c),m=this.at(X,lad.t);
+     if(m&&m!==lad){const free=s=>!same(s,X)&&!this.players.some(q=>q.t===lad.t&&q!==m&&q!==lad&&same(q,s));
+      let best=9,cand=[];for(let r=0;r<5;r++)for(let c=0;c<3;c++){const s2=sq(r,c);if(!free(s2))continue;const dd=Math.abs(r-X.r)+Math.abs(c-X.c);if(dd<best){best=dd;cand=[s2];}else if(dd===best)cand.push(s2);}
+      const sel=cand.length>1?await this.ctrl[lad.t].pickSquare(this,lad.t,`Escolha o quadrante de ${m.name}, deslocado`,cand,{kind:'displace',p:m}):cand[0];
+      const dst=cand.find(x=>sel&&same(x,sel))||cand[0];m.r=dst.r;m.c=dst.c;}
+     lad.r=X.r;lad.c=X.c;this.log(`${lad.name} volta ao quadrante de ${p.name} e desarma, sem chance de drible.`);this.gain(lad.t);await this.onUpdate('step');return;}}
+  }
+  for(let step=0;step<path.length;step++){
+   const next=path[step],mate=this.players.find(q=>q!==p&&q.t===t&&same(q,next));
+   const mateHasBall=mate&&this.poss===t&&mate===this.carrier();
+   if(mateHasBall&&step===path.length-1)break;
+   const has=this.poss===t&&same(this.ball,p),d=this.at(p,1-t);
+   if(has&&d&&!act.noReact){
+    const k=await this.react(d.t,`${p.name} tenta sair com a bola do quadrante de ${d.name}.`,C=>C.tackle||(d.a==='lad'&&C.slide),{kind:'tackle',p,d});
+    if(k){
+     if(!CARDS[k].safe){
+      const dests=this.dribbleDests(p);
+      if(dests.length){
+       const dk=await this.react(t,`${d.name} tentou o desarme em ${p.name}.`,C=>C.drib&&(!C.u||C.u===p.a),{kind:'dribble',p,dests});
+       if(dk){
+        const to=await this.ctrl[t].pickSquare(this,t,'Para onde driblar?',dests,{kind:'dribble',p,k:dk});
+        this.enter(p,to,trail);this.ball=sq(to.r,to.c);this.log(`${p.name} dribla.`);
+        await this.afterDribble(p,dk);return;
+       }
+      }
+     }
+     this.gain(d.t);this.log(`${d.name} desarma ${p.name}.`);this.unstack(p,trail);return;
+    }
+   }
+   const here=sq(p.r,p.c),old=this.players.some(q=>q!==p&&q.t===t&&same(q,here))?this.freeTrail(p,trail):here;
+   trail.push(here);
+   p.r=next.r;p.c=next.c;p.mv=true;
+   if(mate){
+    const last=step===path.length-1;
+    const swap=mateHasBall?false:(last||await this.ctrl[t].swapChoice(this,t,p,mate));
+    if(swap){mate.r=old.r;mate.c=old.c;this.log(`${p.name} troca de posição com ${mate.name}.`);}
+    else this.log(`${p.name} atravessa o quadrante de ${mate.name} sem trocar de posição.`);
+   }
+   if(has)this.ball=sq(next.r,next.c);
+   else if(same(this.ball,next)&&!this.at(next,this.poss)){this.gain(t);this.log(`${p.name} domina a bola solta.`);}
+  }
+  this.log(`${p.name} se move para ${sqName(p)}.`);
+ }
+ async afterDribble(p,dk){
+  if(!CARDS[dk].u||this.restart!==null||!this.canShoot(p))return;
+  const ok=await this.ctrl[p.t].confirm(this,p.t,{kind:'shoot',p,power:2,text:`${p.name} driblou com a Pintura. Chutar com poder 2 (dificuldade ${this.shotInfo(p,2).dif})?`,yes:'Chutar',no:'Não'});
+  if(ok){this.log(`${p.name} chuta depois do drible!`);await this.onUpdate('step');await this.doShot(p,2);}
+ }
+ /* latest square p came from that holds no teammate; if none, the nearest free square */
+ freeTrail(p,trail){
+  const free=s=>!this.players.some(q=>q!==p&&q.t===p.t&&same(q,s));
+  const d=[...trail].reverse().find(free);if(d)return d;
+  for(let k=1;k<=6;k++)for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(Math.abs(r-p.r)+Math.abs(c-p.c)===k&&free(sq(r,c)))return sq(r,c);
+  return sq(p.r,p.c);
+ }
+ /* a carrier that crossed a teammate and lost the ball there: the teammate takes the square the carrier came from */
+ unstack(p,trail){
+  const m=this.players.find(q=>q!==p&&q.t===p.t&&same(q,p));if(!m)return;
+  const d=this.freeTrail(p,trail);m.r=d.r;m.c=d.c;this.log(`${m.name} troca de posição com ${p.name}.`);
+ }
+ /* p enters a square; a teammate already there takes the square p leaves */
+ enter(p,to,trail=[]){p.mv=true;const from=sq(p.r,p.c),m=this.players.find(q=>q!==p&&q.t===p.t&&same(q,to));if(m){const shared=this.players.some(q=>q!==p&&q!==m&&q.t===p.t&&same(q,from)),d=shared?this.freeTrail(p,trail):from;m.r=d.r;m.c=d.c;this.log(`${p.name} troca de posição com ${m.name}.`);}p.r=to.r;p.c=to.c;}
+ dribbleDests(p){return ORTH.map(([a,b])=>sq(p.r+a,p.c+b)).filter(s=>inb(s.r,s.c));}
+ interceptors(path,t){
+  const on=this.players.filter(q=>q.t!==t&&path.some(s=>same(s,q)));
+  const ends=[path[0],path[path.length-1]];
+  const near=this.players.filter(q=>q.t!==t&&q.a==='lei'&&!on.includes(q)&&ends.some(s=>Math.abs(s.r-q.r)+Math.abs(s.c-q.c)===1));
+  return [...on,...near];
+ }
+ async doPass(act){
+  const p=act.p,t=p.t,C=CARDS[act.k]||{},to=act.to;
+  const ints=this.interceptors(act.path,t),lei=ints.filter(q=>q.a==='lei');
+  const normal=ints.length>0&&!C.safe&&(act.long||ints.length>=2);
+  {const rv=this.at(to,t);this.log(normal||lei.length?`${p.name} passa a bola para ${rv?rv.name+' ':''}(${sqName(to)}).`:`${p.name} passa para ${sqName(to)}.`);}
+  if(normal||lei.length){
+   const lan=p.a==='lan',chance=ints.length>=2?(lan?.5:1):(lan?.33:.5),auto=normal&&chance>=1;
+   const txt=normal?`Interceptação ${auto?'automática (2 marcadores)':Math.round(chance*100)+'% de chance'}.`:'Este passe não pode ser interceptado normalmente.';
+   const k=await this.react(1-t,`Passe de ${p.name}. ${txt}`,K=>(normal&&K.inter&&!K.u)||(K.tat&&lei.length>0),{kind:'inter',auto,act,danger:adv(t,to.r)>=3||!!C.cross,p});
+   if(k){
+    const tat=CARDS[k].tat;
+    if(tat||auto||this.roll('inter',1-t,chance)){
+     const dist=q=>Math.abs(q.r-to.r)+Math.abs(q.c-to.c);
+     const q=[...(tat?lei:ints)].sort((a,b)=>dist(a)-dist(b))[0];
+     this.ball=sq(q.r,q.c);this.gain(q.t);this.log(`${q.name} intercepta!`);
+     if(CARDS[k].counter){
+      const sp=this.passTargets(q,'short'),mv=this.moveDests(q,1);
+      const ch=await this.ctrl[q.t].counterChoice(this,q.t,q,sp,mv);
+      if(ch&&ch.kind==='pass'){const o=sp.find(o=>same(o.to,ch.to));if(o){this.log('Contra-Ataque: passe extra.');await this.onUpdate('step');await this.doPass({p:q,k:'ps',type:'pass',...o});}}
+      else if(ch&&ch.kind==='move'){const o=mv.find(o=>same(o.to,ch.to));if(o){this.log('Contra-Ataque: movimento extra.');await this.onUpdate('step');await this.doMove({p:q,type:'move',noReact:true,...o});}}
+     }
+     return;
+    }
+    this.log('A interceptação falhou.');
+   }
+  }
+  this.ball=sq(to.r,to.c);
+  const mate=this.at(to,t),opp=this.at(to,1-t);
+  if(!mate&&opp){this.gain(1-t);this.log(`A bola cai nos pés de ${opp.name}.`);return;}
+  if(!mate)this.log('A bola fica solta.');
+  if(mate&&mate.a==='cab'&&isArea(t,to)){
+   const k=await this.react(t,`${mate.name} recebeu o passe na área. Jogar Peixinho (chute de poder 2${C.cross?', no lugar do chute do cruzamento':''})?`,K=>K.pei,{kind:'peixinho',p:mate});
+   if(k){this.log(`${mate.name} dá o peixinho!`);await this.onUpdate('step');await this.doShot(mate,2);return;}
+  }
+  if(C.cross&&mate&&isArea(t,to)){this.log(`Cruzamento na área: ${mate.name} finaliza!`);await this.onUpdate('step');await this.doShot(mate,1);return;}
+  if(mate&&mate.a==='cab'&&isArea(t,to)&&act.long&&await this.ctrl[t].headerChoice(this,t,mate)){this.log(`${mate.name} cabeceia de graça!`);await this.onUpdate('step');await this.doShot(mate,0);return;}
+  if(mate&&mate.a==='mae'){
+   const tg=this.passTargets(mate,'short').filter(o=>this.at(o.to,t)&&this.at(o.to,t)!==mate);
+   const k=tg.length?await this.react(t,`${mate.name} recebeu o passe. Jogar Toque de primeira?`,K=>K.toq,{kind:'toque',p:mate,targets:tg}):null;
+   if(k){
+    const sel=await this.ctrl[t].pickSquare(this,t,'Toque de primeira: escolha o companheiro que recebe',tg.map(o=>o.to),{kind:'toque',p:mate});
+    const o=tg.find(x=>sel&&same(x.to,sel))||tg[0],q=this.at(o.to,t);
+    this.log(`${mate.name} toca de primeira.`);await this.onUpdate('step');
+    await this.doPass({p:mate,k:'u_mae',type:'pass',...o});
+    if(this.restart===null&&this.poss===t&&same(this.ball,q)&&same(q,this.ball)&&this.canShoot(q)){
+     const dif=this.shotInfo(q,1).dif;
+     if(await this.ctrl[t].confirm(this,t,{kind:'shoot',p:q,power:1,text:`${q.name} recebeu o toque. Chutar de graça com poder 1 (dificuldade ${dif})?`,yes:'Chutar',no:'Não'})){this.log(`${q.name} chuta de primeira!`);await this.onUpdate('step');await this.doShot(q,1);}
+    }
+   }
+  }
+ }
+ /* Impenetravel: the Muralha may step into the shooter's quadrant (swapping with a teammate there) */
+ murCanEnter(p,d){const m=this.players.find(q=>q.t===d&&q.a==='mur');return !!m&&Math.abs(m.r-p.r)+Math.abs(m.c-p.c)===1;}
+ async murEnter(p,d){
+  if(!this.murCanEnter(p,d))return false;const m=this.players.find(q=>q.t===d&&q.a==='mur');
+  const ok=await this.ctrl[d].confirm(this,d,{kind:'mur',p:m,text:`Mover ${m.name} (Muralha) para o quadrante do chutador? A marcação e o bônus da Muralha passam a contar.`,yes:'Mover',no:'Ficar'});
+  if(!ok)return false;this.enter(m,sq(p.r,p.c));return true;
+ }
+ async doShot(p,base,pen,so){
+  const t=p.t,d=1-t,si=pen?{power:base,dif:0}:this.shotInfo(p,base,so),mu=this.at(p,d);let power=si.power,dif=si.dif,defAdd=0;
+  this.log(`${p.name} chuta! Poder ${power} contra dificuldade ${dif}.`);await this.onUpdate('step');
+  for(;;){const k=await this.react(d,`Chute de ${p.name}: poder ${power}, dificuldade ${dif}.`,C=>C.def,{kind:'defense',power,dif,p,base,so});if(!k)break;dif+=CARDS[k].def;defAdd+=CARDS[k].def;
+   if(CARDS[k].imp&&!pen&&await this.murEnter(p,d)){dif=this.shotInfo(p,base,so).dif+defAdd;this.log(`A Muralha entra no quadrante do chutador.`);}
+   this.log(`Dificuldade sobe para ${dif}.`);}
+  while(power<dif){
+   const have=this.hand[t].reduce((s,k)=>s+sv(k),0);if(!have)break;
+   const k=await this.react(t,`Faltam ${dif-power} de poder (você tem ${have} na mão).`,C=>C.shot&&!C.u,{kind:'support',power,dif,have});if(!k)break;
+   power+=CARDS[k].shot;this.log(`Poder do chute sobe para ${power}.`);
+  }
+  if(power>=dif){await this.goal(t,pen?'pênalti':undefined);return;}
+  this.log('Defendido! O chute não entrou.');
+  this.poss=d;this.ball=sq(d===0?0:4,1);
+  if(!this.at(this.ball,d)){
+   const mine=this.players.filter(q=>q.t===d);
+   const s=await this.ctrl[d].pickSquare(this,d,'Escolha um jogador para repor a bola na sua área',mine.map(q=>sq(q.r,q.c)),{kind:'keeper'});
+   const q=this.at(s,d);q.r=this.ball.r;q.c=this.ball.c;
+  }
+ }
+ async playTurn(){
+  const t=this.turn;this.turnNo++;{const c0=this.poss===t?this.carrier():null;this.players.forEach(q=>{q.mv=false;q.hb=q===c0;});}this.actions=0;this.freeUsed=false;this.turnOver=false;this.ensaiada=false;if(this.skipDraw[t])this.skipDraw[t]=false;else this.draw(t,2,99);
+  this.log(`— Turno ${this.turnNo}: ${TEAM[t]} —`);
+  for(;;){
+   await this.onUpdate('step');
+   const list=[...(this.canPay(t)?this.legal(t):this.legal(t).filter(a=>a.k==='u_arm')),...this.freeMoves(t)];
+   const act=await this.ctrl[t].turn(this,t,list);
+   if(!act){
+    if(this.actions===0&&this.hand[t].length){const j=await this.ctrl[t].pay(this,t,'pass');if(j===-1)continue;const k=this.use(t,j);this.log(t===ME?`Você passa o turno e descarta ${CARDS[k].n}.`:`${TEAM[t]} passa o turno e descarta 1 carta.`);}
+    break;}
+   if(act.type==='free'){this.freeUsed=true;this.log(`${TEAM[t]} usa o movimento livre.`);await this.doMove({...act,noReact:true});continue;}
+   {const uk=this.use(t,act.i);this.burn(t,uk);}
+   if(this.actions>0&&!this.ensaiada&&act.k!=='u_arm'){const j=await this.ctrl[t].pay(this,t);const k=this.use(t,j);if(t===ME)this.log(`Custo da ação extra: ${CARDS[k].n}.`);else this.log(`${TEAM[t]} descarta 1 carta pela ação extra.`);}
+   this.actions++;
+   this.log(`${TEAM[t]} joga ${act.type==='tackle'?'Desarme':(CARDS[act.k].p?CARDS[act.k].n:CARDS[act.k].a)}.`);
+   const had=this.poss===t;
+   await this.onUpdate('play',t,act.k);
+   const before=this.logs.length;
+   await this.perform(act);
+   if(this.restart!==null||this.turnOver)break;
+   const lost=this.logs.slice(before).some(m=>m===`${TEAM[1-t]} fica com a posse.`);
+   if(lost||(had&&this.poss!==t))break;
+  }
+  while(this.hand[t].length>7){const j=await this.ctrl[t].pay(this,t,'limit');this.use(t,j);}
+ }
+ async run(first,maxTurns=Infinity){
+  try{
+   let f=first;if(f===undefined||f===null){const x=this.rand();f=x<.5?0:1;this.rolls.push({type:'saida',team:f,p:.5,good:true,x:Math.round(x*1000)/1000},{type:'saida',team:1-f,p:.5,good:false,x:Math.round(x*1000)/1000});}
+   await this.kickoff(f);this.turn=f;
+   while(!this.over&&this.turnNo<maxTurns){
+    await this.playTurn();
+    if(this.restart!==null){const x=this.restart;this.restart=null;await this.kickoff(x);this.turn=x;}
+    else this.turn=1-this.turn;
+   }
+  }catch(e){if(!(e instanceof GameOver))throw e;}
+  await this.onUpdate('end');
+ }
+}
+const formation=(t,kick)=>{const l=kick?[[2,1],[1,0],[1,2],[0,1],[2,0]]:[[1,1],[1,0],[1,2],[0,1],[2,2]];return l.map(([r,c])=>sq(t===0?r:4-r,t===0?c:2-c));};
+
+
+/* ---- online: deterministic lockstep. Both browsers run the same Game with the same seed; only the players' decisions travel ---- */
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function netSetup(seed){const r=mulberry(seed),ids=Object.keys(ABIL);for(let i=ids.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+ return {first:r()<.5?0:1,pool:ids.slice(0,10),grand:mulberry((seed^0x9e3779b9)>>>0)};}
+/* io: {pull(since)->[values], post(n,value)}; local: controller used for this seat's own decisions (Human in the browser, AI in tests) */
+function makeNet(io,seat,local,poll=700){
+ const S={n:0,log:[],seat,local,onWait:null};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const sq2=x=>x&&{r:x.r,c:x.c};
+ S.decide=async(who,fn,ser,de)=>{
+  const n=S.n++;
+  if(n>=S.log.length&&who!==seat){
+   if(S.onWait)S.onWait(true);
+   while(n>=S.log.length){const got=await io.pull(S.log.length);if(got&&got.length){for(const v of got)S.log.push(v);}if(n>=S.log.length)await sleep(poll);}
+   if(S.onWait)S.onWait(false);
+  }
+  if(n<S.log.length)return de(S.log[n]);
+  const v=await fn();let o=ser(v);if(o===undefined)o=null;
+  await io.post(n,o);if(S.log.length===n)S.log.push(o);return v;
+ };
+ const D=S.decide,L=()=>S.local;
+ S.ctrl={
+  setup:(g,x,k)=>D(x,()=>L().setup(g,x,k),p=>p.map(sq2),p=>p),
+  counterChoice:(g,x,q,sp,mv)=>D(x,()=>L().counterChoice(g,x,q,sp,mv),v=>v?{kind:v.kind,to:sq2(v.to)}:null,v=>v),
+  extraMove:(g,x,p,mv)=>D(x,()=>L().extraMove(g,x,p,mv),sq2,v=>v),
+  confirm:(g,x,i)=>D(x,()=>L().confirm(g,x,i),b=>!!b,b=>b),
+  headerChoice:(g,x,p)=>D(x,()=>L().headerChoice(g,x,p),b=>!!b,b=>b),
+  swapChoice:(g,x,p,m)=>D(x,()=>L().swapChoice(g,x,p,m),b=>!!b,b=>b),
+  turn:(g,x,list)=>D(x,()=>L().turn(g,x,list),a=>a?list.indexOf(a):null,i=>i===null||i===undefined?null:list[i]),
+  pay:(g,x,why)=>D(x,()=>L().pay(g,x,why),i=>i,i=>i),
+  react:(g,x,text,opts,info)=>D(x,()=>L().react(g,x,text,opts,info),i=>i===undefined?null:i,i=>i),
+  pickSquare:(g,x,title,list,info)=>D(x,()=>L().pickSquare(g,x,title,list,info),sq2,v=>v&&(list.find(y=>same(y,v))||v))
+ };
+ return S;
+}
+
+/* ---- AI: uses only public state and its own hand ---- */
+const AI={
+ PO:{noise:1.2,premPen:.4,need0:0,need0full:-1,need1:3.5,need2:6,need3:9,needFree:9,need8:9,freeThr:.3,defProb:.8,defMax:2,interProb:.7,reactProb:.75,shotHi:14,shotMid:10,shotLo:6,shotNo:-5,passFwd:2.5,passMate:2,passNoMate:-3,carFwd:3,passOpp:1,passInt2:7,passInt1:2.5,passCentre:.5,passCross:7,slideFair:6,slideZag:5,slideNorm:2.5,slideRed:-6,tackS:6.5,tackN:5.2,carOpp:1.5,carArea:2,looseBall:8,supp:2.2,supFwd:.6,supOpp:.5,offMd:2,defMd:1.2,defBall:3,defBack:1,hardProb:.3,sacProb:.5,shotOpp:0,defReinf:0,supOpp2:0,capBase:.6,ensBase:2.5},
+ PN:null,
+ P:null,
+ async setup(g,t,kick){return formation(t,kick);},
+ async swapChoice(g,t,p,mate){return false;},
+ async extraMove(g,t,p,mv){let b=null,bs=.3;for(const o of mv){const x=this.score(g,t,{p,type:'move',to:o.to,path:o.path})+g.rand();if(x>bs){bs=x;b=o.to;}}return b;},
+ async confirm(g,t,info){
+  if(info.kind==='mur')return true;
+  if(info.kind==='shoot'){const p=info.p;return g.difficulty(p)<=info.power+g.shotBonus(p)+g.hand[t].reduce((s,k)=>s+sv(k),0);}
+  return g.rand()<.7;
+ },
+ async headerChoice(g,t,p){return g.difficulty(p)<=g.hand[t].reduce((s,k)=>s+sv(k),0);},
+ async counterChoice(g,t,q,sp,mv){
+  const sc=s=>adv(t,s.r)*2-(g.at(s,1-t)?3:0)+(g.at(s,t)?2:0);
+  const po=sp.filter(o=>g.at(o.to,t)&&adv(t,o.to.r)>adv(t,q.r)).sort((a,b)=>sc(b.to)-sc(a.to));
+  if(po.length)return {kind:'pass',to:po[0].to};
+  const fw=mv.filter(o=>adv(t,o.to.r)>adv(t,q.r)&&!g.at(o.to,1-t));
+  return fw.length?{kind:'move',to:fw[0].to}:null;
+ },
+ score(g,t,a){
+  const p=a.p,car=g.poss===t?g.carrier():null,md=(x,y)=>Math.abs(x.r-y.r)+Math.abs(x.c-y.c);
+  const opp=s=>g.at(s,1-t)?1:0,fwd=s=>adv(t,s.r);
+  const support=g.hand[t].reduce((s,k)=>s+sv(k),0);
+  if(a.type==='gk')return 30;
+  if(a.k==='u_dri'&&a.type==='move'){const q={...p,r:a.to.r,c:a.to.c,mv:true};let sc=this.score(g,t,{...a,k:'mv'});if(adv(t,q.r)>=3){const sup=g.hand[t].reduce((x,k)=>x+sv(k),0),si=g.shotInfo(q,1),m=sup+si.power-1-si.dif;sc+=(m>=2?this.P.shotHi:m>=1?this.P.shotMid:m===0?this.P.shotLo:this.P.shotNo)*.8;}return sc;}
+  if(a.type==='ensaiada')return g.hand[t].length>=5?this.P.ensBase:-9;
+  if(a.type==='capitao'){const c=g.carrier(),bs=g.ball;return this.P.capBase+(md(p,bs)-md(a.to,bs))*.8-(g.at(a.to,1-t)?2:0)-(c&&g.poss===t&&md(a.to,c)>2?1:0);}
+  if(a.type==='shot'){const si=g.shotInfo(p,a.base!==undefined?a.base:1,a.so),m=support+si.power-1-si.dif;const sc=m>=2?this.P.shotHi:m>=1?this.P.shotMid:m===0?this.P.shotLo:this.P.shotNo;return sc-this.P.shotOpp*g.hand[1-t].length;}
+  if(a.type==='pass'){
+   const mate=g.at(a.to,t),o=opp(a.to);if(!mate&&o)return -10;
+   const ni=g.interceptors(a.path,t).length,n=CARDS[a.k].safe||(!a.long&&ni<2)?0:ni;
+   let s=(fwd(a.to)-fwd(p))*this.P.passFwd+(mate?this.P.passMate:this.P.passNoMate)-o*this.P.passOpp-(n>=2?this.P.passInt2:n*this.P.passInt1)+(a.to.c===1?this.P.passCentre:0);
+   if(CARDS[a.k].cross&&mate&&isArea(t,a.to))s+=this.P.passCross;
+   return s-.5;
+  }
+  if(a.type==='slide'){const area=isArea(1-t,a.to),red=area||hang(p);const Q=this.P;return CARDS[a.k].fair?(area?-3:Q.slideFair):p.a==='zag'?(red?-1:Q.slideZag):(red?Q.slideRed:Q.slideNorm);}
+  if(a.type==='tackle')return CARDS[a.k].safe?this.P.tackS:this.P.tackN;
+  const to=a.to;
+  if(p===car){let s=(fwd(to)-fwd(p))*this.P.carFwd-opp(to)*this.P.carOpp-opp(p)*this.P.carOpp+(isArea(t,to)?this.P.carArea:0);return s;}
+  if(same(to,g.ball)&&!g.at(g.ball,g.poss))return this.P.looseBall;
+  if(g.poss===t){
+   if(car)return (fwd(to)>=3&&fwd(p)<3&&!opp(to))?this.P.supp:(fwd(to)-fwd(p))*this.P.supFwd-opp(to)*this.P.supOpp;
+   return (md(p,g.ball)-md(to,g.ball))*this.P.offMd;
+  }
+  let s=(md(p,g.ball)-md(to,g.ball))*this.P.defMd;
+  if(same(to,g.ball))s+=this.P.defBall;
+  if(fwd(to)<fwd(p)&&fwd(p)>fwd(g.ball))s+=this.P.defBack;
+  return s;
+ },
+ async turn(g,t,list){
+  let free=null,fs=this.P.freeThr;
+  for(const a of list.filter(a=>a.type==='free')){const s=this.score(g,t,{...a,type:'move'})+g.rand();if(s>fs){fs=s;free=a;}}
+  if(free)return free;
+  list=list.filter(a=>a.type!=='free');
+  let best=null,bs=-1e9;
+  for(const a of list){const s=this.score(g,t,a)+g.rand()*this.P.noise-(CARDS[a.k].p?this.P.premPen:0);if(s>bs){bs=s;best=a;}}
+  const P=this.P;let need=g.actions===0?(g.hand[t].length>=6?P.need0full:P.need0):g.actions===1?P.need1:g.actions===2?P.need2:P.need3;
+  if(g.actions>0&&!g.ensaiada){const h=g.hand[t].length;if(h>=9)need=Math.min(need,P.needFree);else if(h===8)need=Math.min(need,P.need8);}
+  return bs>=need?best:null;
+ },
+ keep:{c2:9,ch:5,cd:8,d2:8,ds:7,ct:7,dg:6,cz:5,ps:5,cl:4,m2:4,pa:3,pl:3,ca:2,mv:2},
+ async pay(g,t){
+  const h=g.hand[t],val=(k,i)=>{const same=h.slice(0,i).filter(x=>x===k).length,movers=h.filter(x=>CARDS[x].move).length;
+   return (this.keep[k]??6)-same*2.5+(CARDS[k].move&&movers<=2?8:0)+(CARDS[k].pass&&h.filter(x=>CARDS[x].pass).length<=1?3:0)-(CARDS[k].r&&!CARDS[k].a&&h.slice(0,i).filter(x=>!CARDS[x].a).length>=2?5:0);};
+  let b=0;h.forEach((k,i)=>{if(val(k,i)<val(h[b],b))b=i;});return b;},
+ async react(g,t,prompt,opts,info){
+  const best=f=>[...opts].sort(f)[0].i;
+  if(info.kind==='defense'){
+   if(info.dif>info.power+this.P.defMax)return null;
+   const total=g.hand[t].reduce((s,k)=>s+(CARDS[k].def||0),0);
+   return total&&info.dif+total>info.power+this.P.defReinf*g.hand[1-t].length&&g.rand()<this.P.defProb?best((a,b)=>{const v=o=>CARDS[o.k].def+(CARDS[o.k].imp?(g.murCanEnter(info.p,t)?2:-.5):0);return v(b)-v(a);}):null;
+  }
+  if(info.kind==='support')return info.power+info.have>=info.dif+this.P.supOpp2*g.hand[1-t].length?best((a,b)=>CARDS[b.k].shot-CARDS[a.k].shot):null;
+  if(info.kind==='foul'){
+   const su=opts.find(o=>CARDS[o.k].suja);if(su&&(info.act.type==='shot'||adv(t,info.act.p.r)<=1||g.rand()<.4))return su.i;
+   if(g.poss!==info.act.p.t&&!opts.some(o=>CARDS[o.k].hard))return null;
+   if(g.poss!==info.act.p.t)return opts.find(o=>CARDS[o.k].hard).i;
+   const hard=opts.find(o=>CARDS[o.k].hard),danger=info.act.type==='shot'||adv(t,info.act.p.r)<=1;
+   if(hard&&(danger||g.rand()<this.P.hardProb))return hard.i;
+   if(info.act.type==='shot'&&!isArea(1-t,info.d)&&!hang(info.d)&&g.rand()<this.P.sacProb){const so=opts.filter(o=>!CARDS[o.k].hard).sort((a,b)=>(this.keep[a.k]??6)-(this.keep[b.k]??6))[0];return so?so.i:null;}
+   return null;
+  }
+  if(info.kind==='inter'){
+   const tat=opts.find(o=>CARDS[o.k].tat),norm=opts.find(o=>!CARDS[o.k].u);
+   if(tat&&(info.danger||!norm||g.rand()<.3))return tat.i;
+   return norm&&(info.auto||g.rand()<this.P.interProb)?norm.i:null;
+  }
+  if(info.kind==='peixinho'){const p=info.p;return g.difficulty(p)<=2+g.shotBonus(p)+g.hand[t].reduce((s,k)=>s+sv(k),0)?opts[0].i:null;}
+  if(info.kind==='toque')return info.targets.some(o=>adv(t,o.to.r)>=3)&&g.rand()<.8?opts[0].i:null;
+  if(info.kind==='ladrao')return (adv(1-t,info.p.r)>=2||g.rand()<.4)?opts[0].i:null;
+  if(info.kind==='dribble'){
+   const pi=opts.find(o=>CARDS[o.k].u),nm=opts.find(o=>!CARDS[o.k].u);
+   if(pi&&info.dests.some(s=>adv(t,s.r)>=3))return pi.i;
+   const c=nm||pi;return g.rand()<.75?c.i:null;
+  }
+  return g.rand()<this.P.reactProb?opts[0].i:null;
+ },
+ async pickSquare(g,t,title,list,info){
+  const val=s=>adv(t,s.r)*2-(g.at(s,1-t)?3:0)+(g.at(s,t)?2:0)+g.rand();
+  if(info.kind==='taker')return [...list].sort((a,b)=>{const w=x=>{const q=g.at(x,t);return adv(t,x.r)+(hang(q)?-1:0);};return w(b)-w(a);})[0];
+  if(info.kind==='capP'){const b=g.ball;return [...list].sort((x,y)=>(Math.abs(y.r-b.r)+Math.abs(y.c-b.c))-(Math.abs(x.r-b.r)+Math.abs(x.c-b.c)))[0];}
+  if(info.kind==='capD'){const b=g.ball,sc=x=>Math.abs(x.r-b.r)+Math.abs(x.c-b.c)+(g.at(x,1-t)?3:0)+g.rand();return [...list].sort((x,y)=>sc(x)-sc(y))[0];}
+  if(info.kind==='toque')return [...list].sort((a,b)=>adv(t,b.r)-adv(t,a.r))[0];
+  if(info.kind==='keeper')return [...list].sort((a,b)=>adv(t,a.r)-adv(t,b.r))[0];
+  const best=[...list].sort((a,b)=>val(b)-val(a))[0];
+  if(info.optional&&!g.at(best,t))return null;
+  return best;
+ }
+};
+AI.PN={...AI.PO,noise:1.2,premPen:0.8,need0:1,need0full:-1,need1:5,need2:4.5,need3:9,needFree:9,need8:9,freeThr:0.3,defProb:1,defMax:2,interProb:1,reactProb:0.75,shotHi:14,shotMid:6,shotLo:2,shotNo:-5,passFwd:1.5,passMate:2,passNoMate:-4,carFwd:3.7,passOpp:1,passInt2:7,passInt1:2.5,passCentre:0.5,passCross:7,slideFair:6,slideZag:5,slideNorm:4.5,slideRed:-6,tackS:6.5,tackN:3.2,carOpp:0.8,carArea:2,looseBall:8,supp:2.2,supFwd:0.6,supOpp:0.5,offMd:2,defMd:0.7,defBall:3,defBack:1,hardProb:0.3,sacProb:0.5,capBase:0.6,ensBase:4.5};AI.P=AI.PN;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;};
+const btn=(label,fn,cls='')=>{const b=el('button','btn '+cls,label);b.type='button';b.onclick=fn;return b;};
+let G=null,V={},gen=0,speed=900;
+const RT={desarmeA:'Desarme como ação',desarmeM:'Desarme ao sair com a bola',inter:'Interceptação',carrinho:'Carrinho sem falta',saida:'Sorteio da saída'},RORDER=Object.keys(RT);
+let ACUM={};try{ACUM=JSON.parse(localStorage.getItem('fc_rolls_v2')||'{}')||{};}catch(e){ACUM={};}
+function aggRolls(list,into){for(const r of list){const k=r.type+'|'+r.team,o=into[k]||(into[k]={type:r.type,team:r.team,n:0,good:0,exp:0,v:0});o.n++;o.good+=r.good?1:0;o.exp+=r.p;o.v+=r.p*(1-r.p);}return into;}
+function mergeGame(){if(!G||G.merged||!G.rolls.length)return;G.merged=true;aggRolls(G.rolls,ACUM);try{localStorage.setItem('fc_rolls_v2',JSON.stringify(ACUM));}catch(e){}}
+function rngTable(map){
+ const rows=Object.values(map).filter(o=>o.n).sort((a,b)=>RORDER.indexOf(a.type)-RORDER.indexOf(b.type)||a.team-b.team);
+ if(!rows.length)return '<p class="note">Ainda sem rolagens.</p>';
+ const line=(o,label,tot)=>{const z=o.v>0?(o.good-o.exp)/Math.sqrt(o.v):0;
+  return `<tr class="${tot?'tot':''}"><td>${label}</td><td>${TEAM[o.team]}</td><td>${o.n}</td><td>${o.good}</td><td>${(100*o.good/o.n).toFixed(1)}%</td><td>${(100*o.exp/o.n).toFixed(1)}%</td><td>${(o.good-o.exp>=0?'+':'')+(100*(o.good-o.exp)/o.n).toFixed(1)} pp</td><td class="${Math.abs(z)>2?'warn':''}">${z>=0?'+':''}${z.toFixed(2)}</td></tr>`;};
+ let h='<table><thead><tr><th>Jogada</th><th>Quem rolou</th><th>Rolagens</th><th>Sucessos</th><th>Obtido</th><th>Esperado</th><th>Diferença</th><th>Desvios</th></tr></thead><tbody>';
+ for(const o of rows)h+=line(o,RT[o.type]||o.type,false);
+ for(const t of [0,1]){const tot={n:0,good:0,exp:0,v:0,team:t};rows.filter(o=>o.team===t).forEach(o=>{tot.n+=o.n;tot.good+=o.good;tot.exp+=o.exp;tot.v+=o.v;});if(tot.n)h+=line(tot,'Total (sorte líquida)',true);}
+ return h+'</tbody></table>';
+}
+function rngRender(){
+ const a=$('rng-now');if(!a)return;
+ const cur=G?aggRolls(G.rolls,{}):{};a.innerHTML=rngTable(cur);
+ const all={};for(const k in ACUM)all[k]={...ACUM[k]};if(G&&!G.merged)aggRolls(G.rolls,all);$('rng-all').innerHTML=rngTable(all);
+ const ul=$('rng-last');ul.innerHTML='';(G?G.rolls.slice(-12).reverse():[]).forEach(r=>ul.append(el('li','',`${RT[r.type]} · ${TEAM[r.team]} · chance de sucesso ${(r.p*100).toFixed(0)}% · número sorteado ${r.x} · ${r.good?'sucesso':'fracasso'}`)));
+}
+const cname=k=>CARDS[k].n;
+let NETI=null;const FAST=()=>!!(NETI&&NETI.S.n<NETI.S.log.length);
+const wait=ms=>FAST()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+function reset(){V={marks:[],onSquare:null,onCard:null,usable:null,sel:null,picked:new Set()};}
+function prompt_(text,buttons=[]){const p=$('prompt');p.innerHTML='';p.append(el('p','',text));const row=el('div','row');buttons.forEach(b=>row.append(b));p.append(row);}
+function cardEl(k,i){
+ const C=CARDS[k],c=el('button','card'+(C.u?' unique':C.p?' premium':''));c.type='button';
+ const actionText=C.ta?(C.a&&C.a!=='Desarme'?`${C.a} / Desarme`:'Desarme'):C.a;
+ c.dataset.k=k;
+ c.innerHTML=`<b>${C.n}</b>`+(actionText?`<span><em>Ação</em>${actionText}</span>`:'')+(C.r?`<span><em>Reação</em>${C.r}</span>`:'')+(C.u?`<i>única · ${ABIL[C.u][0]}</i>`:C.p?'<i>premium</i>':'');
+ if(V.usable&&!V.usable.has(i))c.classList.add('dim');
+ if(V.sel===i)c.classList.add('sel');
+ c.onclick=()=>V.onCard&&V.onCard(i);return c;
+}
+const UK=Object.keys(CARDS).filter(k=>CARDS[k].u),UR=new RegExp('('+UK.map(k=>CARDS[k].n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g'),UBY=Object.fromEntries(UK.map(k=>[CARDS[k].n,k]));
+const logHtml=m=>m.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(UR,n=>`<b class="un" data-tip="${UBY[n]}">${n}</b>`);
+function render(){
+ if(!G)return;
+ $('score').innerHTML=`<span class="you">${TEAM[0]}${NETI?' (amarelo)':''}</span><strong>${G.score[0]} × ${G.score[1]}</strong><span class="cpu">${TEAM[1]}${NETI?' (azul)':''}</span>`;
+ $('meta').textContent=`Turno ${G.turnNo||'–'} · Posse: ${TEAM[G.poss]} · Ações no turno: ${G.actions} · Sua mão ${G.hand[ME].length}, baralho ${G.deck[ME].length} · Mão d${NETI?'o oponente':'o computador'} ${G.hand[1-ME].length}`;
+ const f=$('field');f.innerHTML='';
+ for(const r of (ME?[0,1,2,3,4]:[4,3,2,1,0]))for(const c of (ME?[2,1,0]:[0,1,2])){
+  const s=sq(r,c),d=el('div','sq'+(r%2?' alt':'')+((r===0||r===4)&&c===1?' area':''));
+  if(c===(ME?2:0))d.append(el('small','zone',ZONES[adv(ME,r)]));
+  for(const t of [0,1]){if(adv(t,r)<3)continue;const n=(4-adv(t,r))+(c!==1?1:0),b=el('span','dn dn'+t,String(n));b.title=`Dificuldade base do chute do time ${t?'azul':'amarelo'} aqui (sem marcação)`;d.append(b);}
+  if((r===0||r===4)&&c===1){d.append(el('small','zone areal','Área'));d.append(el('div','pitch'+(r===(ME?4:0)?' flip':''),'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="30" y="0" width="40" height="28"/><path d="M34.1 100 A22 55 0 0 0 65.9 100"/></svg><i class="spot"></i>'));}
+  const mark=V.marks.find(m=>same(m,s));if(mark)d.classList.add('mark');
+  for(const t of [1,0]){const p=G.at(s,t);if(!p||p.off)continue;
+   const has=G.poss===t&&same(G.ball,p);
+   const tk=el('div',`pl t${t}`+(has?' has':'')+(V.actor===p?' actor':''),`<b>${p.name}</b><small>${ABIL[p.a][0]}</small>${p.y?`<u class="${p.red?'red':''}">${p.red?'V':''}${p.y}</u>`:''}`);
+   tk.title=ABIL[p.a].join(': ');d.append(tk);}
+  if(same(G.ball,s)){const b=el('span','ball '+(G.poss?'b1 top':'b0'),'⚽');b.title='Posse: '+TEAM[G.poss];d.append(b);}
+  d.tabIndex=mark?0:-1;
+  d.onclick=()=>V.onSquare&&V.onSquare(s);
+  d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click();}};
+  f.append(d);
+ }
+ const h=$('hand');h.innerHTML='';G.hand[ME].forEach((k,i)=>h.append(cardEl(k,i)));
+ const l=$('log');l.innerHTML='';G.logs.slice(-60).reverse().forEach(m=>l.append(el('li',m.startsWith('—')?'turn':'',logHtml(m))));
+ rngRender();refreshTip();
+ const sk=$('squad');sk.innerHTML='';G.players.filter(p=>p.t===ME).concat(G.players.filter(p=>p.t!==ME)).forEach(p=>sk.append(el('li','t'+p.t,`<b>${p.name}</b> ${ABIL[p.a][0]}: ${ABIL[p.a][1]}${G.uniques!==false?`. <i>Carta única: <b class="un" data-tip="u_${p.a}">${CARDS['u_'+p.a].n}</b></i>`:''}`)));
+}
+async function ask(setupFn){const g0=gen;render();await flushAnn();if(g0!==gen)return new Promise(()=>{});const my=gen;return new Promise(res=>{const done=v=>{if(my!==gen)return;reset();prompt_('Aguarde…');render();res(v);};reset();setupFn(done);render();});}
+
+/* can this shot score even if the opponent plays no Defense? counts the card's power, bonuses and the shot cards left in hand (minus the discard paid for an extra action) */
+function shotCheck(g,t,a){
+ const C=CARDS[a.k],pool=g.hand[t].filter((_,i)=>i!==a.i).map(k=>sv(k));
+ const cost=g.actions>0&&pool.length>0;
+ if(cost){const z=pool.findIndex(v=>!v);pool.splice(z>=0?z:pool.indexOf(Math.min(...pool)),1);}
+ const reinforce=pool.reduce((x,v)=>x+v,0),si=g.shotInfo(a.p,a.base!==undefined?a.base:C.shot,a.so),power=si.power,dif=si.dif;
+ return {ok:power+reinforce>=dif,power,reinforce,dif,cost};
+}
+/* saved set-up from the start of the match; adapted when the possession differs */
+function adaptPos(saved,kick){
+ const pos=saved.pos.map(s=>({...s}));if(saved.kick===kick)return pos;
+ const dist=s=>Math.abs(s.r-2)+Math.abs(s.c-1);
+ if(saved.kick&&!kick){
+  const j=pos.findIndex(s=>s.r===2&&s.c===1);if(j<0)return pos;
+  const used=new Set(pos.map(s=>s.r+','+s.c)),free=[];
+  for(let r=0;r<=2;r++)for(let c=0;c<3;c++)if(!(r===2&&c===1)&&!used.has(r+','+c))free.push({r,c});
+  free.sort((a,b)=>dist(a)-dist(b)||a.r-b.r);pos[j]=free[0];
+ }else{
+  let j=0;pos.forEach((s,i)=>{if(dist(s)<dist(pos[j])||(dist(s)===dist(pos[j])&&s.r>pos[j].r))j=i;});
+  pos[j]={r:2,c:1};
+ }
+ return pos;
+}
+const Human={
+ setup(g,t,kick){
+  const mine=g.players.filter(p=>p.t===t),pos=g.saved?adaptPos(g.saved,kick):formation(t,kick);
+  if(g.saved&&$('autopos').checked)return pos;
+  return ask(done=>{
+   let chosen=null;
+   const apply=()=>{mine.forEach((p,i)=>{p.r=pos[i].r;p.c=pos[i].c;p.off=false;});V.actor=chosen;};
+   const draw=()=>{
+    apply();
+    V.marks=chosen?(t===0?[0,1,2]:[2,3,4]).flatMap(r=>[0,1,2].map(c=>sq(r,c))).filter(s=>kick||!(s.r===2&&s.c===1)):[];
+    const ok=!kick||pos.some(s=>s.r===2&&s.c===1);
+    const go=btn('Confirmar posições',()=>{if(!g.saved)g.saved={kick,pos:pos.map(s=>({...s}))};done(pos);},'primary');go.disabled=!ok;
+    prompt_(`<b>Posicione seu time.</b> ${g.saved?'As posições do início da partida foram aplicadas (adaptadas à posse atual). ':''}Toque num jogador e depois no destino (seu campo ou meio). ${kick?'Você tem a posse: alguém precisa ficar no centro do meio-campo.':'O centro do meio-campo é só de quem tem a posse.'}`,[go]);
+    render();
+   };
+   V.onSquare=s=>{
+    const here=mine.find(p=>same(p,s));
+    if(chosen&&V.marks.some(m=>same(m,s))){
+     const i=mine.indexOf(chosen),j=here?mine.indexOf(here):-1;if(j>=0)pos[j]=pos[i];pos[i]=s;chosen=null;
+    }else chosen=here&&here!==chosen?here:null;
+    draw();
+   };
+   draw();
+  });
+ },
+ async counterChoice(g,t,q,sp,mv){
+  const m=await ask(done=>{prompt_(`<b>Contra-Ataque!</b> ${q.name} interceptou. Escolha um efeito extra (não pode ser cancelado):`,[
+   ...(sp.length?[btn('Passe extra',()=>done('pass'),'primary')]:[]),...(mv.length?[btn('Movimento extra',()=>done('move'))]:[]),btn('Nada',()=>done(null))]);});
+  if(!m)return null;
+  const to=await this.pickSquare(g,t,m==='pass'?'Passe extra: escolha o destino':'Movimento extra: escolha o destino',(m==='pass'?sp:mv).map(o=>o.to),{kind:'counter',p:q,optional:true});
+  return to?{kind:m,to}:null;
+ },
+ extraMove(g,t,p,mv){
+  return this.pickSquare(g,t,`${p.name} (Tabelador): mover uma vez depois do passe`,mv.map(o=>o.to),{kind:'tab',p,optional:true,skip:'Não mover'});
+ },
+ confirm(g,t,info){
+  return ask(done=>{V.actor=info.p;prompt_(`<b>${info.text}</b>`,[btn(info.yes||'Sim',()=>done(true),'primary'),btn(info.no||'Não',()=>done(false))]);});
+ },
+ headerChoice(g,t,p){
+  return ask(done=>{prompt_(`<b>${p.name}</b> recebeu o passe longo na área. Cabecear de graça (poder 0, dificuldade ${g.difficulty(p)})?`,[btn('Cabecear',()=>done(true),'primary'),btn('Não',()=>done(false))]);});
+ },
+ swapChoice(g,t,p,mate){
+  return ask(done=>{
+   prompt_(`<b>${p.name}</b> entrou no quadrante de ${mate.name}. Deseja trocar as posições ou apenas atravessar?`,[
+    btn('Trocar de posição',()=>done(true),'primary'),
+    btn('Atravessar sem trocar',()=>done(false))
+   ]);
+  });
+ },
+ turn(g,t,list){
+  return ask(done=>{
+   const free=list.filter(a=>a.type==='free');list=list.filter(a=>a.type!=='free');
+   const usable=new Set(list.map(a=>a.i));
+   const idle=()=>{
+    V.sel=null;V.actor=null;V.marks=[];V.usable=usable;V.onSquare=null;
+    const cost=g.actions?'Cada ação extra custa descartar 1 carta.':'A primeira ação é grátis.';
+    const cc=g.poss===t?g.carrier():null,conc=cc&&cc.hb&&!cc.mv&&g.hand[t].some(k=>CARDS[k].shot)?` <b>Concentração:</b> ${cc.name} começou o turno com a bola e não se moveu, então seus chutes têm <b>+1 de poder</b>. Se ele se mover, perde o bônus.`:'';
+    prompt_(`<b>Seu turno.</b>${conc} ${usable.size?'Escolha uma carta. '+cost:'Nenhuma carta pode ser usada como ação agora.'}`,[...(free.length?[btn('Movimento livre',freeMove)]:[]),btn(g.actions===0&&g.hand[t].length?'Passar turno (descarta 1)':'Encerrar turno',()=>done(null),'primary')]);render();
+   };
+   const cancel=()=>btn('Cancelar',idle);
+   const confirmShot=a=>{
+    if(a.type!=='shot')return done(a);
+    const f=shotCheck(g,t,a);if(f.ok)return done(a);
+    V.onSquare=null;V.marks=[];
+    prompt_(`<b>Gol improvável.</b> Poder do chute ${f.power} + no máximo ${f.reinforce} de reforço com as cartas de chute que sobram na mão${f.cost?' (já descontada 1 carta descartada pelo custo da ação extra)':''} = ${f.power+f.reinforce}, contra dificuldade ${f.dif}. Mesmo sem nenhuma Defesa do adversário, não dá para marcar. Chutar mesmo assim?`,[btn('Chutar mesmo assim',()=>done(a),'primary'),btn('Voltar',idle)]);render();
+   };
+   const freeMove=()=>{
+    const actors=[...new Set(free.map(a=>a.p))];
+    const choose=p=>{
+     V.sel=null;V.actor=p;const opts=free.filter(a=>a.p===p);
+     V.marks=p?opts.map(a=>a.to):actors.map(q=>sq(q.r,q.c));
+     prompt_(p?`Movimento livre de ${p.name}: toque no destino.`:'<b>Movimento livre:</b> qual jogador? (com a bola, só o Driblador)',[cancel()]);
+     V.onSquare=s=>{const a=opts.find(a=>same(a.to,s));if(a)return done(a);const q=actors.find(q=>same(q,s));if(q)choose(q);};
+     render();
+    };
+    choose(null);
+   };
+   V.onCard=i=>{
+    if(!usable.has(i))return;if(V.sel===i)return idle();
+    const mine=list.filter(a=>a.i===i),C=CARDS[g.hand[t][i]];V.sel=i;
+    const actors=[...new Set(mine.map(a=>a.p))];
+    const targets=p=>{
+     V.actor=p;const opts=mine.filter(a=>a.p===p);V.marks=opts.map(a=>a.to);
+     let tip='Toque no destino destacado.';
+     if(opts[0].type==='shot'){const si=g.shotInfo(p,opts[0].base!==undefined?opts[0].base:C.shot,opts[0].so),dif=si.dif,pw=si.power;tip=`Chute de ${p.name}: poder ${pw}, dificuldade ${dif}. Toque no quadrante dele para chutar.`;}
+     if(opts[0].k==='u_dri')tip=`Pintura: toque no quadrante para onde ${p.name} anda (sem desarme). Depois você pode chutar com poder 1.`;
+     if(opts[0].type==='capitao')tip=`Capitão: toque no quadrante de destino de ${p.name} (se houver um companheiro lá, vocês trocam). Depois você escolhe o segundo jogador. Para trocar o primeiro jogador, cancele e jogue a carta de novo.`;
+     if(opts[0].type==='ensaiada')tip=`Jogada ensaiada: toque em ${p.name} para ativar. Neste turno, ações extras não custam cartas.`;
+     if(opts[0].type==='gk')tip=`${p.name} está livre na área: toque no quadrante dele para driblar o goleiro e marcar.`;
+     if(opts[0].type==='slide')tip=`Carrinho de ${p.name}: toque no quadrante da bola (${p.a==='zag'?33:50}% de falta).${(isArea(1-p.t,opts[0].to)||(hang(p)&&!C.fair))?' Atenção: uma falta aqui dá pênalti ao adversário.':''}`;
+     if(opts[0].type==='tackle')tip=`Desarme de ${p.name}: toque no quadrante do adversário com a bola. Ele poderá responder com Drible.`;
+     if(opts[0].type==='pass')tip+=opts[0].long?' O adversário pode interceptar se houver marcador na origem ou no destino.':' Passe curto só é interceptado com 2 marcadores no trajeto.';
+     prompt_(tip,[cancel()]);
+     V.onSquare=s=>{const a=opts.find(a=>same(a.to,s));if(a)return confirmShot(a);const q=actors.find(q=>same(q,s));if(q)targets(q);};
+     render();
+    };
+    if(actors.length===1)return targets(actors[0]);
+    V.actor=null;V.marks=actors.map(p=>sq(p.r,p.c));prompt_(`<b>${C.n}:</b> qual jogador?`,[cancel()]);
+    V.onSquare=s=>{const p=actors.find(q=>same(q,s));if(p)targets(p);};render();
+   };
+   idle();
+  });
+ },
+ pay(g,t,why){
+  return ask(done=>{prompt_(why==='pass'?'<b>Passar o turno:</b> toque na carta que vai descartar.':why==='limit'?`<b>Limite de 7 cartas.</b> Toque na carta que vai descartar.`:'<b>Ação extra:</b> toque na carta que vai descartar como custo.',why==='pass'?[btn('Cancelar e voltar ao turno',()=>done(-1))]:[]);V.onCard=done;});
+ },
+ react(g,t,text,opts,info){
+  return ask(done=>{
+   V.usable=new Set(opts.map(o=>o.i));V.onCard=i=>V.usable.has(i)&&done(i);
+   if(info.p&&info.kind!=='dribble')V.actor=info.p;
+   if(info.kind==='foul'&&opts.some(o=>!CARDS[o.k].hard))text+=g.poss===info.act.p.t?' Com Fazer Falta, a bola continua com o adversário e o turno dele segue.':' <b>Atenção: Fazer Falta entrega a bola ao adversário.</b>';
+   if(info.kind==='foul'&&opts.some(o=>!CARDS[o.k].hard)&&(hang(info.d)||isArea(1-t,info.d)))text+=' <b>Atenção: Fazer Falta aqui dá pênalti ao adversário.</b>';
+   prompt_(`<b>${info.kind==='support'?'Reforce o chute':'Reagir?'}</b> ${text} Toque numa carta destacada ou passe.`,[btn('Passar',()=>done(null),'primary')]);
+  });
+ },
+ pickSquare(g,t,title,list,info){
+  return ask(done=>{V.marks=list;V.actor=info.p||null;V.onSquare=s=>list.some(x=>same(x,s))&&done(s);prompt_(`<b>${title}.</b>`,info.optional?[btn(info.skip||'Não passar',()=>done(null))]:[]);});
+ }
+};
+
+const ROLLN={desarmeA:'Desarme',desarmeM:'Desarme',inter:'Interceptação',carrinho:'Carrinho sem falta',saida:'Saída de bola'};
+let annOn=true,logSeen=0,rollSeen=0,annTok=0;
+function annReset(){logSeen=0;rollSeen=0;annTok++;const m=$('ann');if(m){m.hidden=true;m.innerHTML='';}}
+function dieEl(r){
+ const s=Math.min(5,Math.max(1,Math.round(r.p*6))),w=el('div','dieb'),face=el('div','die'),leg=el('div','dleg');
+ const sym=g=>g?'⚽':'<span class="x">✕</span>';
+ leg.innerHTML='<span>⚽</span>'.repeat(s)+'<span class="x">✕</span>'.repeat(6-s)+`<small>${s} de 6 faces são ⚽</small>`;
+ face.innerHTML=sym(true);w.append(el('div','dlab',`${TEAM[r.team]}: ${ROLLN[r.type]||r.type}`),face,leg);
+ return {w,spin(){face.innerHTML=sym(Math.random()<s/6);},land(){w.classList.remove('rolling');face.innerHTML=sym(r.good);w.classList.add('landed',r.good?'ok':'bad');}};
+}
+const ANN_RE=/passa a bola para|chuta|Muralha entra|Dificuldade sobe|Poder do chute|Defendido|GOL|Pênalti|pênalti|Vermelho|Amarelo|Falta em|falta|Carrinho|desarma|Desarme|dribla|intercepta|interceptação|cai nos pés|fica solta|domina a bola|Bola no centro|fica com a posse|chega duro|jogada suja|anulada|cabeceia|peixinho|finaliza/;
+function annKeep(m){
+ if(m.startsWith('—'))return false;
+ if(/^(Computador|Você|Oponente) (passa o turno|descarta)|usa o movimento livre|Custo da ação extra|se move para|passa para|troca de posição|atravessa o quadrante|reposicionado/.test(m)&&!/Desarme/.test(m))return false;
+ if(/Muralha|Capitão|Toque|Contra-Ataque/.test(m)&&!/entra no quadrante/.test(m)&&!ANN_RE.test(m))return false;
+ const uni=Object.keys(CARDS).some(k=>k.startsWith('u_')&&m.includes(CARDS[k].n));
+ if(/ (joga|reage|reforça o chute)[: ]/.test(m))return uni;
+ if(uni)return true;
+ return ANN_RE.test(m);
+}
+/* shows what just happened over the pitch (about 2 s); dice for random events; click skips */
+function flushAnn(){
+ if(!G)return Promise.resolve();
+ const lines=G.logs.slice(logSeen).filter(annKeep),rolls=G.rolls.slice(rollSeen).filter((r,i,a)=>r.type!=='saida'||a.findIndex(x=>x.type==='saida')===i);
+ logSeen=G.logs.length;rollSeen=G.rolls.length;
+ if(!annOn||FAST()||(!lines.length&&!rolls.length))return Promise.resolve();
+ const f=speed/900,tok=++annTok,box=$('ann');
+ return new Promise(res=>{
+  box.innerHTML='';const b=el('div','annbox'),ul=el('ul','annl');
+  lines.slice(-6).forEach(m=>{const li=el('li',/GOL|PÊNALTI|Pênalti|Vermelho/.test(m)?'big':'');li.innerHTML=logHtml(m);ul.append(li);});b.append(ul);
+  const dice=[];if(rolls.length){const row=el('div','dice');rolls.slice(0,3).forEach(r=>{const d=dieEl(r);row.append(d.w);dice.push(d);});b.append(row);}
+  box.append(b);box.hidden=false;
+  let done=false;const timers=[],ivs=[];
+  const end=()=>{if(done)return;done=true;timers.forEach(clearTimeout);ivs.forEach(clearInterval);if(tok===annTok)box.hidden=true;res();};
+  box.onclick=end;
+  dice.forEach(d=>{if(f===0){d.land();return;}d.w.classList.add('rolling');const iv=setInterval(()=>d.spin(),70);ivs.push(iv);timers.push(setTimeout(()=>{clearInterval(iv);d.land();},900*f));});
+  if(f===0)timers.push(setTimeout(end,0));
+  else{const hint=el('div','annhint','clique para continuar');b.append(hint);}
+ });
+}
+async function update(ev,a,b){
+ if(!G)return;render();if(ev==='step'||ev==='goal'||ev==='penalty'||ev==='end'){await flushAnn();render();}
+ if(ev==='play'&&a!==ME){prompt_(`${TEAM[a]} joga <b>${cname(b)}</b>.`);if(!annOn)await wait(speed);}
+ else if(ev==='react'&&a!==ME){prompt_(`${TEAM[a]} reage com <b>${cname(b)}</b>.`);if(!annOn)await wait(speed);}
+ else if(ev==='goal'){render();prompt_(`<b class="goal">GOL!</b> ${TEAM[a]} marcou. ${G.score[0]} × ${G.score[1]}`);await wait(annOn?speed/2:speed*2);}
+ else if(ev==='penalty'){prompt_(`<b class="goal">PÊNALTI</b> para ${TEAM[a]}.`);await wait(speed*1.5);}
+ else if(ev==='step')await wait(speed/3);
+ else if(ev==='end'){mergeGame();reset();render();prompt_(`<b>Fim de jogo.</b> ${G.score[ME]>G.score[1-ME]?'Você venceu':NETI?'O oponente venceu':'O computador venceu'} por ${G.score[ME]} × ${G.score[1-ME]}.`,[btn(NETI?'Voltar ao início':'Nova partida',draft,'primary')]);}
+}
+
+let UNI=true;
+function draft(){
+ NETI=null;ME=0;TEAM=['Você','Computador'];$('netbar').hidden=true;$('lobby').hidden=true;mergeGame();gen++;G=null;annReset();rngRender();$('match').hidden=true;$('draft').hidden=true;$('uniask').hidden=false;$('qs1').hidden=false;$('qs2').hidden=true;
+ $('uni-yes').onclick=()=>{UNI=true;draftGo();};$('uni-no').onclick=()=>{UNI=false;draftGo();};
+}
+function draftGo(){
+ gen++;$('uniask').hidden=true;$('qs1').hidden=true;$('draft').hidden=false;
+ const first=Math.random()<.5?0:1,picks=[[],[]],pool=Object.keys(ABIL).sort(()=>Math.random()-.5).slice(0,10);let turn=first;
+ const show=()=>{
+  const list=$('pool');list.innerHTML='';
+  for(const a of pool){
+   const owner=picks[0].includes(a)?0:picks[1].includes(a)?1:null;
+   const b=el('button','pick'+(owner!==null?' taken t'+owner:''),`<b>${NAMES[a]}</b><em>${ABIL[a][0]}</em><span>${ABIL[a][1]}</span>${UNI?`<span class="ucl"><b>${CARDS['u_'+a].n}</b></span>`:''}${owner!==null?`<i>${owner?'Computador':'Seu time'}</i>`:''}`);
+   b.type='button';if(UNI)b.dataset.tip='u_'+a;const off=owner!==null||turn!==0;b.setAttribute('aria-disabled',off);b.classList.toggle('off',off);
+   b.onclick=()=>{if(off)return;picks[0].push(a);turn=1;show();cpu();};list.append(b);
+  }
+  $('draftmsg').textContent=`${turn===0?'Sua escolha':'O computador está escolhendo'} · ${picks[0].length} de 5 no seu time`;
+  if(picks[0].length===5&&picks[1].length===5)start(picks);
+ };
+ const my=gen;
+ const cpu=()=>setTimeout(()=>{if(my!==gen)return;
+  if(picks[1].length<5){const rest=pool.filter(a=>!picks[0].includes(a)&&!picks[1].includes(a));picks[1].push(rest[Math.floor(Math.random()*rest.length)]);}
+  turn=0;if(picks[0].length===5&&picks[1].length<5){turn=1;show();cpu();}else show();},350);
+ show();if(first===1)cpu();
+}
+function start(picks){
+ $('draft').hidden=true;$('match').hidden=false;$('qs1').hidden=true;$('qs2').hidden=false;reset();
+ const my=++gen;
+ const guard=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,typeof f==='function'?(...a)=>my===gen?f.apply(o,a):new Promise(()=>{}):f]));
+ annReset();G=new Game([guard(Human),guard(AI)],{onUpdate:(...a)=>my===gen?update(...a):new Promise(()=>{})});
+ G.uniques=UNI;AI.P=(document.querySelector('input[name=lvl]:checked')||{}).value==='old'?AI.PO:AI.PN;G.setTeams(picks);G.run();
+}
+const tip=el('div','tip');tip.hidden=true;document.body.append(tip);let tipT=null,tipK=null,tipD=false;
+function placeTip(h){const r=h.getBoundingClientRect();let top=r.top-tip.offsetHeight-8;if(top<8)top=r.bottom+8;tip.style.top=top+'px';tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';}
+function hideTip(){clearTimeout(tipT);tip.hidden=true;tipK=null;tipD=false;}
+function refreshTip(){if(tip.hidden)return;if(tipD){if(!document.querySelector('[data-tip]:hover'))hideTip();return;}const h=document.querySelector('#hand .card:hover');if(h&&h.dataset.k===tipK)placeTip(h);else hideTip();}
+$('hand').addEventListener('mouseover',e=>{const c=e.target.closest('.card');if(!c)return;hideTip();tipT=setTimeout(()=>{const h=document.querySelector('#hand .card:hover');if(!h)return;const C=CARDS[h.dataset.k];tipK=h.dataset.k;tip.innerHTML=`<h4>${C.n}${C.u?'<i>única</i>':C.p?'<i>premium</i>':''}</h4>${C.d||''}`;tip.hidden=false;placeTip(h);},750);});
+document.addEventListener('mouseover',e=>{const x=e.target.closest&&e.target.closest('[data-tip]');if(!x)return;clearTimeout(tipT);const k=x.dataset.tip;tipT=setTimeout(()=>{const h=document.querySelector('[data-tip]:hover');if(!h||h.dataset.tip!==k)return;const C=CARDS[k];tipD=true;tipK=null;tip.innerHTML=`<h4>${C.n}<i>única · ${ABIL[C.u][0]}</i></h4>${C.d||''}`;tip.hidden=false;placeTip(h);},750);});
+document.addEventListener('mouseout',e=>{const x=e.target.closest&&e.target.closest('[data-tip]');if(x&&!(e.relatedTarget&&x.contains(e.relatedTarget))){tipD=false;hideTip();}});
+$('hand').addEventListener('mouseleave',hideTip);$('hand').addEventListener('click',hideTip);
+$('again').onclick=draft;
+$('rng-reset').onclick=()=>{ACUM={};try{localStorage.removeItem('fc_rolls_v2');}catch(e){}rngRender();};
+$('lances').onchange=e=>{annOn=e.target.checked;if(!annOn){const m=$('ann');m.hidden=true;m.click&&0;}};
+$('fast').onchange=e=>speed=e.target.checked?300:900;
+
+/* ---- online UI ---- */
+const API=async(method,params,body)=>{const r=await fetch('/api/room'+(method==='GET'?'?'+new URLSearchParams(params):''),method==='GET'?{}:{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});let j={};try{j=await r.json();}catch(e){}return j;};
+const netMsg=t=>{$('net-msg').textContent=t||'';};
+const saveNet=i=>{try{localStorage.setItem('fc_net',JSON.stringify({code:i.code,seat:i.seat,token:i.token}));}catch(e){}};
+const loadNet=()=>{try{return JSON.parse(localStorage.getItem('fc_net')||'null');}catch(e){return null;}};
+async function netCreate(uni){netMsg('Criando sala…');const j=await API('POST',0,{a:'create',uni});if(!j.code){netMsg(j.err||'Não foi possível criar a sala (o servidor está configurado?).');return;}
+ saveNet(j);lobbyWait(j);}
+async function netJoin(code){code=(code||'').trim().toUpperCase();if(!code)return netMsg('Digite o código da sala.');netMsg('Entrando…');
+ const j=await API('POST',0,{a:'join',code});if(!j.code){netMsg(j.err||'Sala não encontrada.');return;}
+ saveNet(j);netStart(j);}
+async function netResume(){const s=loadNet();if(!s)return;netMsg('Reconectando…');const j=await API('POST',0,{a:'resume',...s});if(!j.code){netMsg(j.err||'Sala não encontrada.');try{localStorage.removeItem('fc_net');}catch(e){}return;}
+ if(j.seat===0&&!j.guest)return lobbyWait(j);netStart(j);}
+function lobbyWait(j){
+ gen++;$('uniask').hidden=true;$('qs1').hidden=true;$('lobby').hidden=false;
+ const link=location.origin+location.pathname+'?sala='+j.code;$('lb-code').textContent=j.code;$('lb-link').value=link;
+ $('lb-copy').onclick=()=>{try{navigator.clipboard.writeText(link);$('lb-copy').textContent='Copiado';}catch(e){$('lb-link').select();}};
+ let alive=true;$('lb-cancel').onclick=()=>{alive=false;try{localStorage.removeItem('fc_net');}catch(e){}draft();};
+ (async()=>{while(alive){await wait(1500);const m=await API('GET',{code:j.code,since:0,lobby:1});if(m.guest){if(!alive)return;$('lobby').hidden=true;netStart(j);return;}}})();
+}
+async function netStart(j){
+ ME=j.seat;TEAM=ME?['Oponente','Você']:['Você','Oponente'];
+ const io={
+  pull:async since=>{try{const m=await API('GET',{code:j.code,since});return m.moves||[];}catch(e){return [];}},
+  post:async(n,v)=>{for(;;){try{const m=await API('POST',0,{a:'move',code:j.code,seat:j.seat,token:j.token,n,v});if(m.ok||m.dup)return;if(m.err==='gap'||m.err==='n')return;}catch(e){}await new Promise(r=>setTimeout(r,1000));}}
+ };
+ const S=makeNet(io,ME,Human);NETI={...j,S,...netSetup(j.seed)};
+ S.onWait=w=>{if(!G||!w)return;const p=$('prompt');if(p&&!p.dataset.w){p.dataset.w=1;}prompt_('Aguardando o adversário…');};
+ const nb=$('netbar');nb.hidden=false;nb.textContent=`Sala ${j.code} · você joga com o time ${ME?'azul (ataca para cima, campo girado)':'amarelo'}`;
+ $('uniask').hidden=true;$('lobby').hidden=true;
+ NETI.S.log.push(...await io.pull(0));
+ netDraft();
+}
+async function netDraft(){
+ gen++;const my=gen,S=NETI.S;$('draft').hidden=false;$('match').hidden=true;$('qs1').hidden=true;
+ const picks=[[],[]];let turn=NETI.first,pend=null;
+ const show=()=>{const list=$('pool');list.innerHTML='';
+  for(const a of NETI.pool){const owner=picks[0].includes(a)?0:picks[1].includes(a)?1:null,off=owner!==null||turn!==ME;
+   const b=el('button','pick'+(owner!==null?' taken t'+owner:'')+(off?' off':''),`<b>${NAMES[a]}</b><em>${ABIL[a][0]}</em><span>${ABIL[a][1]}</span>${NETI.uni?`<span class="ucl"><b>${CARDS['u_'+a].n}</b></span>`:''}${owner!==null?`<i>${owner===ME?'Seu time':'Adversário'}</i>`:''}`);
+   b.type='button';if(NETI.uni)b.dataset.tip='u_'+a;b.setAttribute('aria-disabled',off);
+   b.onclick=()=>{if(off||!pend)return;const f=pend;pend=null;f(a);};list.append(b);}
+  $('draftmsg').textContent=`${turn===ME?'Sua escolha':'O adversário está escolhendo'} · ${picks[ME].length} de 5 no seu time`;};
+ show();
+ for(let k=0;k<10;k++){const seat=turn;
+  const a=await S.decide(seat,()=>new Promise(res=>{pend=res;show();}),x=>x,x=>x);
+  if(my!==gen)return;picks[seat].push(a);turn=1-turn;show();}
+ startNet(picks);
+}
+function startNet(picks){
+ $('draft').hidden=true;$('match').hidden=false;$('qs2').hidden=false;reset();
+ const my=++gen;annReset();
+ const guard=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,(...a)=>my===gen?f.apply(o,a):new Promise(()=>{})]));
+ const C=guard(NETI.S.ctrl);
+ G=new Game([C,C],{rand:NETI.grand,onUpdate:(...a)=>my===gen?update(...a):new Promise(()=>{})});
+ G.uniques=NETI.uni;G.setTeams(picks);G.run();
+}
+$('net-yes').onclick=()=>netCreate(true);$('net-no').onclick=()=>netCreate(false);
+$('net-join').onclick=()=>netJoin($('net-code').value);
+{const sv=loadNet();if(sv){const b=$('net-resume');b.hidden=false;b.textContent='Voltar à sala '+sv.code;b.onclick=netResume;}}
+draft();
+{const q=new URLSearchParams(location.search).get('sala');if(q){$('net-code').value=q.toUpperCase();history.replaceState(null,'',location.pathname);}}
+</script>
+
+</body></html>
